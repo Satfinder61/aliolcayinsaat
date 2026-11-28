@@ -24,6 +24,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f5f2ec">
 <link rel="preload" as="image" href="img/hero-poster.webp" fetchpriority="high">
+<script>
+/* ilk karede: kayıtlı gece teması ve açılış perdesi (oturumun ilk ziyareti, hareket azaltma kapalıysa) */
+(function () { var k = document.documentElement;
+  try { if (localStorage.getItem('ao-tema') === 'gece') k.setAttribute('data-tema', 'gece'); } catch (h) {}
+  try { if (!sessionStorage.getItem('ao-perde') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { k.classList.add('perde'); sessionStorage.setItem('ao-perde', 1); } } catch (h) {}
+})();
+</script>
 <style>
 @font-face { font-family: "Cormorant Garamond"; src: url("fonts/CormorantGaramond-500-latin.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Cormorant Garamond"; src: url("fonts/CormorantGaramond-500-latin-ext.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -244,6 +251,26 @@ p { max-width: 34em; }
 .oncesonra figure { margin: 0; display: grid; gap: 14px; }
 .oncesonra img { display: block; width: 100%; height: auto; border-radius: var(--kose); }
 @media (max-width: 560px) { .oncesonra figcaption { letter-spacing: .2em; font-size: 10.5px; } }
+/* açılış perdesi: A soldan, O sağdan yerine oturur, altında ince çizgi dolar, perde yukarı kalkar (toplam ~1,15 sn). yalnız transform/opacity/clip-path */
+.perde-ekran { display: none; }
+.perde .perde-ekran { display: grid; place-items: center; align-content: center; gap: 22px; position: fixed; inset: 0; z-index: 60; background: var(--kagit); animation: perde-kalk .55s cubic-bezier(.7, 0, .25, 1) .62s forwards; pointer-events: none; }
+.perde-ekran .logo { width: 104px; height: 64px; }
+.perde-ekran .logo i:first-child { animation: perde-a .5s var(--ok-egri) both; }
+.perde-ekran .logo i + i { animation: perde-o .5s var(--ok-egri) .08s both; }
+.perde-ekran__cizgi { width: 104px; height: 1px; background: var(--cizgi); position: relative; overflow: hidden; }
+.perde-ekran__cizgi::after { content: ""; position: absolute; inset: 0; background: var(--murekkep); transform: scaleX(0); transform-origin: left; animation: perde-dolu .5s var(--ok-egri) .1s forwards; }
+@keyframes perde-a { from { clip-path: inset(100% 0 0 0); transform: translateY(8px); } to { clip-path: inset(0); transform: none; } }
+@keyframes perde-o { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+@keyframes perde-dolu { to { transform: scaleX(1); } }
+@keyframes perde-kalk { to { transform: translateY(-100%); } }
+
+/* iskelet: içerik gelene dek onun şeklinde sakin bir parıltı; içerik gelince sınıf kalkar, parıltı durur */
+:root { --iskelet-a: #e1dbcf; }
+:root[data-tema="gece"] { --iskelet-a: #18243a; }
+.iskelet { background: var(--iskelet-a); animation: iskelet 1.1s ease-in-out infinite alternate; }
+@keyframes iskelet { from { opacity: 1; } to { opacity: .55; } } /* yalnız saydamlık: ekran kartında döner, ana iş parçacığını meşgul etmez */
+.galeri__kucuk img.iskelet, .oncesonra img.iskelet { border-radius: var(--kose); }
+@media (prefers-reduced-motion: reduce) { .iskelet { animation: none; } }
 /* dil düğmesi temanın yanında; telefonda tema sağa yaslanır, dil onun hemen yanında durur */
 .tema + .dil { margin-left: 0; }
 .dil a { padding: 6px 0; font: 600 12px/20px var(--font-govde); letter-spacing: .16em; text-decoration: none; color: inherit; transition: color .4s var(--egri); }
@@ -323,6 +350,7 @@ p { max-width: 34em; }
 </style>
 </head>
 <body>
+<div class="perde-ekran" aria-hidden="true"><span class="logo logo--mono"><i></i><i></i></span><span class="perde-ekran__cizgi"></span></div>
 <a class="atla" href="#icerik">İçeriğe geç</a>
 <canvas id="sahne" aria-hidden="true"></canvas>
 
@@ -404,15 +432,15 @@ p { max-width: 34em; }
 <section class="bolum bolum--dolu" id="yeni-proje" aria-labelledby="b-proje">
   <div class="ic proje" data-gir>
     <div class="galeri">
-      <div class="galeri__sahne">
+      <div class="galeri__sahne iskelet">
         <img class="galeri__alt" src="img/proje-bitmis.jpg" width="1600" height="1129" alt="" loading="lazy">
         <div class="galeri__perde"><img class="galeri__ust" src="img/proje-bitmis.jpg" width="1600" height="1129" alt="Tamamlanan yapının sokaktan fotoğrafı" loading="lazy"></div>
       </div>
       <div class="galeri__kucukler" role="group" aria-label="Proje görselleri">
-        <button class="galeri__kucuk" type="button" aria-pressed="true" data-src="img/proje-bitmis.jpg" data-alt="Tamamlanan yapının sokaktan fotoğrafı"><img src="img/kucuk/proje-bitmis.jpg" width="1600" height="1129" alt="" loading="lazy" decoding="async"><span>Bitmiş yapı</span></button>
-        <button class="galeri__kucuk" type="button" aria-pressed="false" data-src="img/proje-genel.jpg" data-alt="Yeni projenin tasarım görseli, genel görünüm"><img src="img/kucuk/proje-genel.jpg" width="1600" height="820" alt="" loading="lazy" decoding="async"><span>Genel</span></button>
-        <button class="galeri__kucuk" type="button" aria-pressed="false" data-src="img/proje-giris.jpg" data-alt="Yeni projenin tasarım görseli, giriş ve otopark"><img src="img/kucuk/proje-giris.jpg" width="1600" height="900" alt="" loading="lazy" decoding="async"><span>Giriş</span></button>
-        <button class="galeri__kucuk" type="button" aria-pressed="false" data-src="img/proje-cephe.jpg" data-alt="Yeni projenin tasarım görseli, cephe ayrıntısı"><img src="img/kucuk/proje-cephe.jpg" width="1600" height="900" alt="" loading="lazy" decoding="async"><span>Cephe</span></button>
+        <button class="galeri__kucuk" type="button" aria-pressed="true" data-src="img/proje-bitmis.jpg" data-alt="Tamamlanan yapının sokaktan fotoğrafı"><img class="iskelet" src="img/kucuk/proje-bitmis.jpg" width="1600" height="1129" alt="" loading="lazy" decoding="async"><span>Bitmiş yapı</span></button>
+        <button class="galeri__kucuk" type="button" aria-pressed="false" data-src="img/proje-genel.jpg" data-alt="Yeni projenin tasarım görseli, genel görünüm"><img class="iskelet" src="img/kucuk/proje-genel.jpg" width="1600" height="820" alt="" loading="lazy" decoding="async"><span>Genel</span></button>
+        <button class="galeri__kucuk" type="button" aria-pressed="false" data-src="img/proje-giris.jpg" data-alt="Yeni projenin tasarım görseli, giriş ve otopark"><img class="iskelet" src="img/kucuk/proje-giris.jpg" width="1600" height="900" alt="" loading="lazy" decoding="async"><span>Giriş</span></button>
+        <button class="galeri__kucuk" type="button" aria-pressed="false" data-src="img/proje-cephe.jpg" data-alt="Yeni projenin tasarım görseli, cephe ayrıntısı"><img class="iskelet" src="img/kucuk/proje-cephe.jpg" width="1600" height="900" alt="" loading="lazy" decoding="async"><span>Cephe</span></button>
       </div>
     </div>
     <div class="yigin">
@@ -454,8 +482,8 @@ p { max-width: 34em; }
       <p class="giris">Aynı bina, inşaat sırasında ve tamamlandığında.</p>
     </div>
     <div class="oncesonra">
-      <figure data-gir style="--i: 1"><img src="img/insaat-sirasinda.jpg" width="1080" height="1440" alt="Yapı inşaat sırasında, iskeleyle" loading="lazy"><figcaption class="etiket">İnşaat sırasında</figcaption></figure>
-      <figure data-gir style="--i: 3"><img src="img/teslimde.jpg" width="1080" height="1440" alt="Aynı yapı tamamlandığında" loading="lazy"><figcaption class="etiket">Tamamlandığında</figcaption></figure>
+      <figure data-gir style="--i: 1"><img class="iskelet" src="img/insaat-sirasinda.jpg" width="1080" height="1440" alt="Yapı inşaat sırasında, iskeleyle" loading="lazy"><figcaption class="etiket">İnşaat sırasında</figcaption></figure>
+      <figure data-gir style="--i: 3"><img class="iskelet" src="img/teslimde.jpg" width="1080" height="1440" alt="Aynı yapı tamamlandığında" loading="lazy"><figcaption class="etiket">Tamamlandığında</figcaption></figure>
     </div>
   </div>
 </section>
@@ -463,18 +491,18 @@ p { max-width: 34em; }
 <section class="bolum bolum--dolu" id="islerimiz" aria-labelledby="b-islerimiz">
   <div class="ic proje" data-gir>
     <div class="galeri">
-      <div class="galeri__sahne">
+      <div class="galeri__sahne iskelet">
         <img class="galeri__alt" src="img/is-kule.jpg" width="832" height="1058" alt="" loading="lazy">
         <div class="galeri__perde"><img class="galeri__ust" src="img/is-kule.jpg" width="832" height="1058" alt="Tamamladığımız yüksek konut yapısı" loading="lazy"></div>
       </div>
       <div class="galeri__kucukler" role="group" aria-label="Tamamlanan işlerin görselleri">
-        <button class="galeri__kucuk" type="button" aria-pressed="true" data-src="img/is-kule.jpg" data-alt="Tamamladığımız yüksek konut yapısı"><img src="img/kucuk/is-kule.jpg" width="832" height="1058" alt="" loading="lazy" decoding="async"><span>Konut kulesi</span></button>
-        <button class="galeri__kucuk" type="button" aria-pressed="false" data-src="img/is-cephe.jpg" data-alt="Tamamlanan bir yapının cephesi"><img src="img/kucuk/is-cephe.jpg" width="1600" height="1565" alt="" loading="lazy" decoding="async"><span>Cephe</span></button>
-        <button class="galeri__kucuk" type="button" aria-pressed="false" data-src="img/is-hol.jpg" data-alt="Mermer zeminli giriş holü"><img src="img/kucuk/is-hol.jpg" width="1600" height="1200" alt="" loading="lazy" decoding="async"><span>Giriş holü</span></button>
-        <button class="galeri__kucuk" type="button" aria-pressed="false" data-src="img/is-salon.jpg" data-alt="Teslim edilen bir dairenin salonu"><img src="img/kucuk/is-salon.jpg" width="1600" height="1067" alt="" loading="lazy" decoding="async"><span>Salon</span></button>
-        <button class="galeri__kucuk" type="button" aria-pressed="false" data-src="img/is-mutfak-1.jpg" data-alt="Teslim edilen bir dairenin mutfağı"><img src="img/kucuk/is-mutfak-1.jpg" width="1600" height="800" alt="" loading="lazy" decoding="async"><span>Mutfak</span></button>
-        <button class="galeri__kucuk" type="button" aria-pressed="false" data-src="img/is-mutfak-2.jpg" data-alt="Teslim edilen başka bir dairenin mutfağı"><img src="img/kucuk/is-mutfak-2.jpg" width="1181" height="1600" alt="" loading="lazy" decoding="async"><span>Mutfak</span></button>
-        <button class="galeri__kucuk" type="button" aria-pressed="false" data-src="img/is-koridor.jpg" data-alt="Daire içinden koridor"><img src="img/kucuk/is-koridor.jpg" width="1600" height="1200" alt="" loading="lazy" decoding="async"><span>Koridor</span></button>
+        <button class="galeri__kucuk" type="button" aria-pressed="true" data-src="img/is-kule.jpg" data-alt="Tamamladığımız yüksek konut yapısı"><img class="iskelet" src="img/kucuk/is-kule.jpg" width="832" height="1058" alt="" loading="lazy" decoding="async"><span>Konut kulesi</span></button>
+        <button class="galeri__kucuk" type="button" aria-pressed="false" data-src="img/is-cephe.jpg" data-alt="Tamamlanan bir yapının cephesi"><img class="iskelet" src="img/kucuk/is-cephe.jpg" width="1600" height="1565" alt="" loading="lazy" decoding="async"><span>Cephe</span></button>
+        <button class="galeri__kucuk" type="button" aria-pressed="false" data-src="img/is-hol.jpg" data-alt="Mermer zeminli giriş holü"><img class="iskelet" src="img/kucuk/is-hol.jpg" width="1600" height="1200" alt="" loading="lazy" decoding="async"><span>Giriş holü</span></button>
+        <button class="galeri__kucuk" type="button" aria-pressed="false" data-src="img/is-salon.jpg" data-alt="Teslim edilen bir dairenin salonu"><img class="iskelet" src="img/kucuk/is-salon.jpg" width="1600" height="1067" alt="" loading="lazy" decoding="async"><span>Salon</span></button>
+        <button class="galeri__kucuk" type="button" aria-pressed="false" data-src="img/is-mutfak-1.jpg" data-alt="Teslim edilen bir dairenin mutfağı"><img class="iskelet" src="img/kucuk/is-mutfak-1.jpg" width="1600" height="800" alt="" loading="lazy" decoding="async"><span>Mutfak</span></button>
+        <button class="galeri__kucuk" type="button" aria-pressed="false" data-src="img/is-mutfak-2.jpg" data-alt="Teslim edilen başka bir dairenin mutfağı"><img class="iskelet" src="img/kucuk/is-mutfak-2.jpg" width="1181" height="1600" alt="" loading="lazy" decoding="async"><span>Mutfak</span></button>
+        <button class="galeri__kucuk" type="button" aria-pressed="false" data-src="img/is-koridor.jpg" data-alt="Daire içinden koridor"><img class="iskelet" src="img/kucuk/is-koridor.jpg" width="1600" height="1200" alt="" loading="lazy" decoding="async"><span>Koridor</span></button>
       </div>
     </div>
     <div class="yigin">
@@ -526,9 +554,9 @@ p { max-width: 34em; }
     </div>
     <!-- ponytail: Instagram'ın resmi gömmesi; gönderiler elle seçildi, yenileri için yalnız bağlantılar değişir -->
     <div class="insta" id="insta">
-        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DR5hvM4jRHc/?utm_source=ig_embed" data-instgrm-version="14"><a href="https://www.instagram.com/p/DR5hvM4jRHc/" target="_blank" rel="noopener">Bu gönderiyi Instagram'da görün</a></blockquote>
-        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DO1oRUKjaoZ/?utm_source=ig_embed" data-instgrm-version="14"><a href="https://www.instagram.com/p/DO1oRUKjaoZ/" target="_blank" rel="noopener">Bu gönderiyi Instagram'da görün</a></blockquote>
-        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DG9iK80N3AC/?utm_source=ig_embed" data-instgrm-version="14"><a href="https://www.instagram.com/reel/DG9iK80N3AC/" target="_blank" rel="noopener">Bu gönderiyi Instagram'da görün</a></blockquote>
+        <blockquote class="instagram-media iskelet" data-instgrm-permalink="https://www.instagram.com/p/DR5hvM4jRHc/?utm_source=ig_embed" data-instgrm-version="14"><a href="https://www.instagram.com/p/DR5hvM4jRHc/" target="_blank" rel="noopener">Bu gönderiyi Instagram'da görün</a></blockquote>
+        <blockquote class="instagram-media iskelet" data-instgrm-permalink="https://www.instagram.com/p/DO1oRUKjaoZ/?utm_source=ig_embed" data-instgrm-version="14"><a href="https://www.instagram.com/p/DO1oRUKjaoZ/" target="_blank" rel="noopener">Bu gönderiyi Instagram'da görün</a></blockquote>
+        <blockquote class="instagram-media iskelet" data-instgrm-permalink="https://www.instagram.com/reel/DG9iK80N3AC/?utm_source=ig_embed" data-instgrm-version="14"><a href="https://www.instagram.com/reel/DG9iK80N3AC/" target="_blank" rel="noopener">Bu gönderiyi Instagram'da görün</a></blockquote>
     </div>
   </div>
 </section>
@@ -582,6 +610,16 @@ p { max-width: 34em; }
   var kok = document.documentElement, azalt = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   kok.classList.add('js');
   if (window.innerHeight > 2000) kok.classList.add('uzun-cerceve');
+
+  /* iskelet: görsel yüklenince parıltı durur (galeri sahnesinde üstteki görsel) */
+  [].forEach.call(document.querySelectorAll('.iskelet'), function (el) {
+    var img = el.tagName === 'IMG' ? el : el.querySelector('.galeri__ust'); if (!img) return;
+    var bitti = function () { el.classList.remove('iskelet'); };
+    img.complete && img.naturalWidth ? bitti() : (img.addEventListener('load', bitti, { once: true }), img.addEventListener('error', bitti, { once: true }));
+  });
+  /* açılış perdesi kalkınca DOM'dan çıkar */
+  var perde = document.querySelector('.perde-ekran');
+  if (perde) { if (kok.classList.contains('perde')) setTimeout(function () { perde.remove(); kok.classList.remove('perde'); }, 1300); else perde.remove(); }
 
   /* sayfa içi bağlantılar */
   document.addEventListener('click', function (e) {
@@ -673,7 +711,7 @@ p { max-width: 34em; }
       var sc = document.createElement('script'); sc.async = true; sc.src = 'https://www.instagram.com/embed.js'; document.body.appendChild(sc);
       /* Instagram her kartın boyunu kendisi verir; en uzununu ortak en az boy yapar */
 new MutationObserver(function () {
-        var en = 0; [].forEach.call(b.querySelectorAll('iframe'), function (f) { en = Math.max(en, +f.getAttribute('height') || 0); });
+        var en = 0; [].forEach.call(b.querySelectorAll('iframe'), function (f) { f.classList.remove('iskelet'); en = Math.max(en, +f.getAttribute('height') || 0); });
         if (en) b.style.setProperty('--insta-h', en + 'px');
       }).observe(b, { childList: true, subtree: true, attributes: true, attributeFilter: ['height'] });
     }, { rootMargin: '600px 0px' });
