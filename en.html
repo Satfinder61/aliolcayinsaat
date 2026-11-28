@@ -306,10 +306,24 @@ p { max-width: 34em; }
 .kunye a:hover { color: var(--vurgu); }
 
 /* alt */
-.alt { position: relative; z-index: 2; background: var(--kagit); padding: 72px 0 40px; box-shadow: 0 -1px 0 var(--cizgi); transition: background-color .9s var(--egri); }
-.alt .ic { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 40px; }
-.alt nav { display: flex; flex-wrap: wrap; gap: 8px 34px; }
-.alt p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; width: 100%; max-width: none; padding-top: 24px; border-top: 1px solid var(--cizgi); font-size: 13px; color: var(--murekkep-2); }
+.alt { position: relative; z-index: 2; background: var(--kagit); padding: clamp(72px, 9vw, 112px) 0 0; box-shadow: 0 -1px 0 var(--cizgi); transition: background-color .9s var(--egri); }
+/* footer: solda marka, sağda iki sütun; altta telif ve çağrı; en altta maket binalardan manzara (zemine doğru erir) */
+.alt__ust { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)); gap: 40px clamp(32px, 5vw, 80px); align-items: start; }
+.alt__marka { display: grid; gap: 22px; justify-items: start; }
+.alt__tanim { max-width: 24em; color: var(--murekkep-2); font-size: 15px; line-height: 1.6; }
+.alt__sutun { display: grid; gap: 12px; justify-items: start; align-content: start; }
+.alt__sutun .etiket { margin-bottom: 6px; }
+.alt .alt__sutun a { padding: 2px 0; font: 400 15px/1.5 var(--font-govde); letter-spacing: 0; text-transform: none; text-decoration: none; color: var(--murekkep); background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .5s var(--egri); }
+.alt .alt__sutun a:hover, .alt .alt__sutun a:focus-visible { background-size: 100% 1px; }
+.alt__son { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-top: clamp(48px, 6vw, 72px); font-size: 13px; color: var(--murekkep-2); }
+.alt__cagri { display: inline-flex; align-items: center; gap: 8px; color: var(--murekkep); font-weight: 600; text-decoration: none; }
+.alt__cagri svg { width: 15px; height: 15px; fill: currentColor; transition: transform .45s var(--ok-egri); }
+.alt__cagri:hover svg, .alt__cagri:focus-visible svg { transform: translateX(4px); }
+.alt__manzara { max-width: 1320px; margin: clamp(24px, 4vw, 48px) auto 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+.manzara { display: block; width: 100%; height: clamp(170px, 24vw, 320px); object-fit: cover; object-position: 50% 100%; }
+.manzara--gece, :root[data-tema="gece"] .manzara--gunduz { display: none; }
+:root[data-tema="gece"] .manzara--gece { display: block; }
+@media (max-width: 760px) { .alt__ust { grid-template-columns: repeat(2, minmax(0, 1fr)); } .alt__marka { grid-column: 1 / -1; } }
 
 /* kaydırınca giriş: yalnızca betik çalışıyorsa gizli başlar */
 .js [data-gir] { opacity: 0; transform: translateY(22px); }
@@ -589,9 +603,14 @@ p { max-width: 34em; }
 </main>
 
 <footer class="alt">
-  <div class="ic">
-    <span class="logo logo--tam" role="img" aria-label="Ali Olcay İnşaat"><i></i><i></i></span>
-    <nav aria-label="Footer sections">
+  <div class="ic alt__ust">
+    <div class="alt__marka">
+      <span class="logo logo--tam" role="img" aria-label="Ali Olcay İnşaat"><i></i><i></i></span>
+      <p class="alt__tanim">We build homes and urban renewal projects in Ankara.</p>
+      <a class="bag" href="https://www.instagram.com/aliolcayinsaat/" target="_blank" rel="noopener">Instagram: @aliolcayinsaat</a>
+    </div>
+    <nav class="alt__sutun" aria-label="Footer sections">
+      <p class="etiket">Sections</p>
       <a href="#hakkimizda">About</a>
       <a href="#yeni-proje">New project</a>
       <a href="#islerimiz">Our projects</a>
@@ -599,7 +618,21 @@ p { max-width: 34em; }
       <a href="#sorular">FAQ</a>
       <a href="#iletisim">Contact</a>
     </nav>
-    <p><span>© 2026 Ali Olcay İnşaat · Ankara</span><a class="bag" href="https://www.instagram.com/aliolcayinsaat/" target="_blank" rel="noopener">Instagram: @aliolcayinsaat</a></p>
+    <div class="alt__sutun">
+      <p class="etiket">Contact</p>
+      <a href="tel:+905462915655">0546 291 56 55</a>
+      <a href="mailto:aliolcay5655@gmail.com">aliolcay5655@gmail.com</a>
+      <a href="https://wa.link/i6fvfx" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+  </div>
+  <div class="ic alt__son">
+    <span>© 2026 Ali Olcay İnşaat · Ankara</span>
+    <a class="alt__cagri" href="https://wa.link/i6fvfx" target="_blank" rel="noopener">Message on WhatsApp<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg></a>
+  </div>
+  <!-- manzara: sitedeki 3B maketin render'larından kurulmuş bina sırası; gündüz ve gece için ayrı görsel -->
+  <div class="alt__manzara" data-gir aria-hidden="true">
+    <img class="manzara manzara--gunduz" src="img/manzara-gunduz.webp" width="2400" height="560" alt="" loading="lazy" decoding="async">
+    <img class="manzara manzara--gece" src="img/manzara-gece.webp" width="2400" height="560" alt="" loading="lazy" decoding="async">
   </div>
 </footer>
 
