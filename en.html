@@ -824,15 +824,15 @@ new MutationObserver(function () {
   temaDugmeleri.forEach(function (b) { b.addEventListener('click', function () { temaKoy(b.getAttribute('data-tema'), true); }); });
   temaKoy(tema, false);
 
-  /* sahne: kaydırma maketi kat kat kurar */
+  /* sahne: maket Süreç adımlarıyla kurulur (01 iskelet, 02 katlar, 03 cephe, 04 bitmiş); öncesinde iskelette bekler, sonrasında tamamdır */
   var ust = document.getElementById('ust');
   var bolumler = ['acilis', 'hakkimizda', 'yeni-proje', 'surec', 'iletisim'].map(function (k) { return document.getElementById(k); });
   var adimlar = [].slice.call(document.querySelectorAll('#adimlar .adim')), surec = document.getElementById('surec');
-  var bekleyen = false, acildi = false;
+  var bekleyen = false, acildi = false, ADIM = [.3, .5, .75, 1];
 
   function olc() {
     bekleyen = false;
-    var y = window.scrollY || kok.scrollTop, yuks = window.innerHeight, p = Math.min(1, Math.max(0, y / Math.max(1, surec.offsetTop - yuks * .2)));
+    var y = window.scrollY || kok.scrollTop, yuks = window.innerHeight;
     ust.classList.toggle('kaydi', y > bolumler[0].offsetHeight - 90);
     var orta = y + yuks / 2, f = 0, i, a, b;
     for (i = 0; i < bolumler.length - 1; i++) {
@@ -841,7 +841,7 @@ new MutationObserver(function () {
     }
     var r = surec.getBoundingClientRect(), s = Math.min(.999, Math.max(0, (yuks * .5 - r.top) / Math.max(1, r.height))), etkin = Math.floor(s * adimlar.length);
     adimlar.forEach(function (el, n) { el.classList.toggle('etkin', n === etkin); });
-    if (sahne) { sahne.ilerleme(acildi ? .3 + .7 * p : 0); sahne.bolum(f); }
+    if (sahne) { sahne.ilerleme(acildi ? ADIM[etkin] : 0); sahne.bolum(f); }
   }
   function iste() { if (!bekleyen) { bekleyen = true; requestAnimationFrame(olc); } }
   window.addEventListener('scroll', iste, { passive: true });
