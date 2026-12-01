@@ -320,10 +320,13 @@ p { max-width: 34em; }
 .alt__cagri { display: inline-flex; align-items: center; gap: 8px; color: var(--murekkep); font-weight: 600; text-decoration: none; }
 .alt__cagri svg { width: 15px; height: 15px; fill: currentColor; transition: transform .45s var(--ok-egri); }
 .alt__cagri:hover svg, .alt__cagri:focus-visible svg { transform: translateX(4px); }
-.alt__manzara { max-width: 1320px; margin: clamp(24px, 4vw, 48px) auto 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+.alt__manzara { position: relative; max-width: 1320px; margin: clamp(24px, 4vw, 48px) auto 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
 .manzara { display: block; width: 100%; height: clamp(170px, 24vw, 320px); object-fit: cover; object-position: 50% 100%; }
 .manzara--gece, :root[data-tema="gece"] .manzara--gunduz { display: none; }
 :root[data-tema="gece"] .manzara--gece { display: block; }
+/* canlı sokak (js/sokak.js): görselin üstünde aynı kırpmayla; ilk kare hazır olunca belirir */
+.manzara--canli { position: absolute; inset: 0; height: 100%; pointer-events: none; opacity: 0; transition: opacity .8s var(--egri); }
+.manzara--canli.hazir { opacity: 1; }
 @media (max-width: 760px) { .alt__ust { grid-template-columns: repeat(2, minmax(0, 1fr)); } .alt__marka { grid-column: 1 / -1; } }
 
 /* kaydırınca giriş: yalnızca betik çalışıyorsa gizli başlar */
@@ -629,7 +632,8 @@ p { max-width: 34em; }
     <span>© 2026 Ali Olcay İnşaat · Ankara</span>
     <a class="alt__cagri" href="https://wa.link/i6fvfx" target="_blank" rel="noopener">WhatsApp'tan yazın<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg></a>
   </div>
-  <!-- manzara: Blender sahnesi (araclar/blender/sokak.py): Ali Olcay binası ve sokağı; gündüz ve gece için ayrı görsel -->
+  <!-- manzara: Blender sahnesi (araclar/blender/sokak.py): Ali Olcay binası ve sokağı; gündüz ve gece için ayrı görsel.
+       Seyreden arabalar ve yürüyen yayalar js/sokak.js ile üstüne canlı çizilir. -->
   <div class="alt__manzara" data-gir aria-hidden="true">
     <img class="manzara manzara--gunduz" src="img/manzara-gunduz.webp" width="2400" height="560" alt="" loading="lazy" decoding="async">
     <img class="manzara manzara--gece" src="img/manzara-gece.webp" width="2400" height="560" alt="" loading="lazy" decoding="async">
@@ -863,5 +867,7 @@ new MutationObserver(function () {
   olc();
 })();
 </script>
+<!-- footer sokağı canlı: arabalar ve yayalar (footer yaklaşınca veri iner) -->
+<script src="js/sokak.js" defer></script>
 </body>
 </html>
