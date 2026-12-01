@@ -1,4 +1,5 @@
-/* Footer sokağı canlı: seyreden arabalar ve yürüyen yayalar manzara görselinin üstünde WebGL2 ile çizilir.
+/* Footer sokağı canlı: seyreden arabalar, yürüyen yayalar, gündüz uçan kuşlar ve kelebekler manzara görselinin üstünde
+   WebGL2 ile çizilir.
    Sabit sahne Blender görselinde (araclar/blender/sokak.py). Aynı betiğin ürettiği derinlik haritası önce derinlik
    tamponuna (img/manzara-derinlik.webp) yazılır: ağacın, direğin, duvarın, park etmiş arabanın arkasında kalan parçalar örtülür.
    img/manzara-sokak.json: kamera, güneş, lambalar, yürüyüş rotaları, şeritler, sabit sahnenin rotaya düşen gölgesi.
@@ -145,6 +146,34 @@
     this.renk = this.tip === 'taksi' ? '#d8b24a' : sec(BOYA);
   }
 
+  // --- uçanlar (yalnız gündüz): mahallenin üstünde dönen güvercin sürüsü, arada geçen kargalar, çiçeklerde kelebekler ---
+  // yörünge kameradan hesaplandı: büyük kısmı kadrajda, gökyüzünün ya da çatıların önünde (sokak.json'daki kamera)
+  var SURU = { m: [20, 40, 25.8], r: [50, 22], w: .26, t0: rnd(0, 6.3) };
+  var guvercinler = [], kargalar = [], kelebekler = [], kargaSonraki = rnd(3, 12);
+  function plaka(a, u, v, k, rk) {                   // a kök, u kökten uca kanat, v kiriş, k kalınlık
+    var n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(n[0], n[1], n[2]) || 1;
+    koy(u, v, [n[0] / l * k, n[1] / l * k, n[2] / l * k], [a[0] + u[0] / 2, a[1] + u[1] / 2, a[2] + u[2] / 2], rk, 0);
+  }
+  function kus(p, h, aci, boy, rk) {                 // p gövde ortası, h uçuş yönü, aci kanadın kalkışı (rad), boy kanat boyu
+    var F = cerceve(p[0], p[1], p[2], h), c = Math.cos(aci) * boy, s = Math.sin(aci) * boy;
+    kutu(F, boy * .7, boy * .22, boy * .2, 0, 0, -boy * .1, rk);
+    for (var yan = 1; yan >= -1; yan -= 2) {
+      plaka(F.p(.02 * boy, yan * .06 * boy, 0), [-F.s * yan * c, F.c * yan * c, s], [F.c * boy * .36, F.s * boy * .36, 0], .02, rk);
+    }
+  }
+  function kanatAci(t, b, hz, suzul) {               // çırpış; suzul 0..1 arasında kanatlar V'de durur (süzülme)
+    return .32 + (1 - suzul) * .62 * Math.sin(6.2832 * hz * t + b);
+  }
+  function suzulme(t, b) { var x = Math.sin(t * .55 + b); return x > .4 ? 1 : x < -.2 ? 0 : (x + .2) / .6; }
+  function kelebek(p, aci, rk) {                     // iki kanat kameraya dönük düzlemde açılıp kapanır (sokak.py kanatli gibi)
+    var m = V.kamera.matris;
+    for (var yan = 1; yan >= -1; yan -= 2) plaka(p, [yan * .2 * m[0], yan * .2 * m[1], .2 * aci], [0, 0, .15], .01, rk);
+  }
+  function Kelebek(c) {
+    this.c = c; this.f = [rnd(0, 6.3), rnd(0, 6.3), rnd(0, 6.3), rnd(0, 6.3)]; this.hz = rnd(6, 9);
+    this.renk = sec(['#f4efe2', '#f4efe2', '#e7c14a', '#e08a3c']); this.kon = 0; this.konar = false; this.degis = rnd(2, 8); this.yer = c;
+  }
+
   function kur(veri) {
     V = veri;
     ROTA = veri.rotalar.map(function (r) { return new Rota(r); });
@@ -160,6 +189,12 @@
     SERIT.forEach(function (s) {
       for (var x = -125 + rnd(0, 30); x < 125; x += rnd(22, 75)) araclar.push(new Arac(s, x));
     });
+    for (var i = 0; i < 9; i++) {
+      guvercinler.push({ o: [rnd(-5, 5), rnd(-3.5, 3.5), rnd(-1.2, 1.2)], b: rnd(0, 6.3), b2: rnd(0, 6.3), hz: rnd(4, 5.5),
+        renk: sec(['#4d5058', '#5a5e66', '#5a5e66', '#6e737c']) });
+    }
+    var c = (veri.cicekler || []).slice();          // önbellekte eski veri kalmışsa kelebeksiz sürer
+    for (i = 0; i < 10 && c.length; i++) kelebekler.push(new Kelebek(c.splice(Math.floor(Math.random() * c.length), 1)[0]));
   }
 
   function guncelle(dt) {
@@ -205,6 +240,24 @@
       }
     });
     araclar = araclar.filter(function (a) { return a.x * a.serit.yon < 132; });
+    // kargalar: arada bir iki üç tanesi mahallenin üstünden bir uçtan öbür uca geçer
+    if (zaman > kargaSonraki) {
+      var yon = Math.random() < .5 ? 1 : -1, y0 = rnd(85, 100), z0 = rnd(29, 31), v = rnd(9.5, 11), n = 2 + (Math.random() < .5);
+      for (var i = 0; i < n; i++) {
+        kargalar.push({ x: (yon > 0 ? -110 : 200) - yon * i * rnd(2.5, 4.5), y: y0 + rnd(-2, 2), z: z0 + rnd(-.6, .6), v: v, yon: yon, b: rnd(0, 6.3), b2: rnd(0, 6.3) });
+      }
+      kargaSonraki = zaman + rnd(18, 40);
+    }
+    kargalar.forEach(function (k) { k.x += k.v * k.yon * dt; });
+    kargalar = kargalar.filter(function (k) { return k.yon > 0 ? k.x < 210 : k.x > -120; });
+    // kelebekler: çiçeğin üstünde dolanır, arada konup kanatlarını yavaşça açıp kapar
+    kelebekler.forEach(function (k) {
+      if (zaman > k.degis) {
+        k.konar = !k.konar; k.degis = zaman + (k.konar ? rnd(2, 6) : rnd(4, 10));
+        if (k.konar) k.yer = [k.c[0] + rnd(-.3, .3), k.c[1] + rnd(-.2, .2), k.c[2] + .38];
+      }
+      k.kon = Math.max(0, Math.min(1, k.kon + (k.konar ? dt : -dt)));
+    });
   }
 
   function ciz(gece) {
@@ -232,6 +285,27 @@
       if (g[0]) golgeli.push([ilk, nB]);
       if (gece) hz.push([F, TIP[a.tip][0]]);
     });
+    if (!gece) {
+      EK = [1, 0, 1];
+      var t = zaman, q = SURU.w * t + SURU.t0, cq = Math.cos(q), sq = Math.sin(q);
+      var h = Math.atan2(SURU.r[1] * cq, -SURU.r[0] * sq), ch = Math.cos(h), sh = Math.sin(h);
+      var m = [SURU.m[0] + SURU.r[0] * cq, SURU.m[1] + SURU.r[1] * sq, SURU.m[2] + 2.5 * Math.sin(2 * q)];
+      guvercinler.forEach(function (g) {
+        var u = g.o[0] + .8 * Math.sin(t * .5 + g.b), v = g.o[1] + .6 * Math.sin(t * .4 + g.b2);
+        kus([m[0] + ch * u - sh * v, m[1] + sh * u + ch * v, m[2] + g.o[2] + .3 * Math.sin(t * 1.3 + g.b)], h,
+          kanatAci(t, g.b, g.hz, suzulme(t, g.b2)), .55, renk(g.renk));   // gerçekten iri: uzakta seçilsin
+      });
+      kargalar.forEach(function (k) {
+        kus([k.x, k.y, k.z + .4 * Math.sin(t * .9 + k.b)], k.yon > 0 ? 0 : Math.PI, kanatAci(t, k.b, 3, suzulme(t * .8, k.b2)), .62, renk('#2a2b2e'));
+      });
+      kelebekler.forEach(function (k) {
+        var f = k.f, e = k.kon * k.kon * (3 - 2 * k.kon);
+        var p = [k.c[0] + .7 * Math.sin(t * .9 + f[0]) + .3 * Math.sin(t * 2.3 + f[3]), k.c[1] + .4 * Math.sin(t * 1.1 + f[1]),
+          k.c[2] + .55 + .35 * (.5 + .5 * Math.sin(t * 1.7 + f[2])) + .05 * Math.sin(6.2832 * k.hz * t)];
+        for (var i = 0; i < 3; i++) p[i] += (k.yer[i] - p[i]) * e;
+        kelebek(p, (.5 + .8 * Math.sin(6.2832 * k.hz * t + f[0])) * (1 - e) + (2 + .6 * Math.sin(t * 2.5 + f[1])) * e, renk(k.renk));
+      });
+    }
     var nO = nB;
     EK = [.34, 0, 1];
     hz.forEach(function (h) { huzme(h[0], h[1]); });
@@ -254,7 +328,7 @@
     'void main(){if(golge>.5){o=vec4(0.,0.,0.,golgeA);return;}float a=e.x;\n' +
     'if(r.a>2.5){float t=yp.x+.5,s=yp.y*2.;float g=(1.-t)*(1.-t)*(1.-s*s)*a;o=vec4(r.rgb*g,g);return;}\n' +
     'if(r.a>1.5){o=vec4(srgb(r.rgb)*a,a);return;}\n' +
-    'vec3 n=normalize(cross(dFdx(w),dFdy(w)));if(dot(n,kam-w)<0.)n=-n;\n' +
+    'vec3 n=cross(dFdx(w),dFdy(w));float l=length(n);n=l>1e-12?n/l:vec3(0.,0.,1.);if(dot(n,kam-w)<0.)n=-n;\n' +  // ince kanatta sıfır olabilir
     'vec3 al=mix(r.rgb,sis,clamp((w.y-8.)/120.,0.,.45));vec3 k=a0+a1*n.z+gs*max(0.,dot(n,gunes))*e.z;\n' +
     'for(int i=0;i<24;i++){if(i>=nl)break;vec3 d=lamba[i]-w;float d2=max(dot(d,d),20.);k+=lr*smoothstep(-.1,.2,dot(n,d)*inversesqrt(d2))/d2;}\n' +
     'o=vec4(srgb(al*k)*a,a);}';
@@ -409,7 +483,10 @@
       new MutationObserver(function () { if (azalt || !gorunur) kare(); }).observe(kok, { attributes: true, attributeFilter: ['data-tema'] });
       window.addEventListener('resize', function () { boyutla(); kare(); });
       new IntersectionObserver(function (g) { gorunur = g[0].isIntersecting; if (gorunur) basla(); }).observe(kap);
-    }).catch(function () { if (tuval && tuval.parentNode) tuval.parentNode.removeChild(tuval); });
+    }).catch(function (h) {                         // olmazsa yalnız görsel kalır
+      if (tuval && tuval.parentNode) tuval.parentNode.removeChild(tuval);
+      console.warn('sokak:', h);
+    });
   }
   var bekci = new IntersectionObserver(function (g) {
     if (!g[0].isIntersecting) return;
