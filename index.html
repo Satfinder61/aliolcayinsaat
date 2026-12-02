@@ -357,12 +357,22 @@ p { max-width: 34em; }
   .yarim, .proje, .iletisim { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .proje .galeri { order: 2; }
   .proje--ters { grid-template-columns: minmax(0, 1fr); }
-  .bolum--sahne { min-height: 0; display: block; padding-top: 0; }
-  .bolum--sahne::before { content: ""; display: block; height: 52vh; }
-  .bolum--sahne .ic > div { padding: 40px 0 0; background: linear-gradient(var(--kagit) 0 0); box-shadow: 0 0 0 100vmax var(--kagit); clip-path: inset(0 -100vmax -1px -100vmax); }
   .galeri__kucukler { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .degerler div, .kunye div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .acilis { min-height: min(100vh, 820px); }
+}
+@media (max-width: 980px) {   /* tablet: maket adımların yanında, sağ sütunda durur; tuval o sütuna daralır */
+  #surec .yarim { grid-template-columns: minmax(0, 1fr) 40vw; gap: 0; }
+  /* --s: tuval boyu, en-boy 0,45 sabit (sahne dikey kipte, maket tuval boyunun %16–57'sinde). Genişliğe göre büyür ama header ve
+     alt çubuk arasına sığacak kadar; maket 45vw'lik sütunda ve ekranın dikey ortasında durur. */
+  #sahne { --s: min(100vw, 2.4 * (100vh - 200px)); top: calc(50vh - var(--s) * .365); left: auto; right: calc(22.5vw - var(--s) * .225); width: calc(var(--s) * .45); height: var(--s); }
+}
+@media (max-width: 560px) {   /* telefon: yan yana sığmaz; maket önce tek başına görünür, yazı üstünden geçer */
+  #surec .yarim { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  #sahne { inset: 0; width: 100%; height: 100%; }
+  .bolum--sahne { min-height: 0; display: block; padding-top: 0; }
+  .bolum--sahne::before { content: ""; display: block; height: 52vh; }
+  .bolum--sahne .ic > div { padding: 40px 0 0; background: linear-gradient(var(--kagit) 0 0); box-shadow: 0 0 0 100vmax var(--kagit); clip-path: inset(0 -100vmax -1px -100vmax); }
 }
 @media (max-width: 560px) { .sira .dugme, .yigin > .dugme { width: 100%; justify-content: space-between; } .ust__logo .etiket { display: none; } }
 @media (prefers-reduced-motion: reduce) {
