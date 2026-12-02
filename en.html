@@ -329,6 +329,8 @@ p { max-width: 34em; }
 /* canlı sokak (js/sokak.js): görselin üstünde aynı kırpmayla; ilk kare hazır olunca belirir */
 .manzara--canli { position: absolute; inset: 0; height: 100%; pointer-events: none; opacity: 0; transition: opacity .8s var(--egri); }
 .manzara--canli.hazir { opacity: 1; }
+.manzara--kar { position: absolute; inset: 0; height: 100%; opacity: 0; }   /* karlı görsel, sokak.js kar yağarken açar */
+.alt__simsek { position: absolute; inset: 0; z-index: -1; opacity: 0; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }   /* gece şimşeğinde gökyüzü, görselin saydam yerinden */
 @media (max-width: 760px) { .alt__ust { grid-template-columns: repeat(2, minmax(0, 1fr)); } .alt__marka { grid-column: 1 / -1; } }
 
 /* kaydırınca giriş: yalnızca betik çalışıyorsa gizli başlar */

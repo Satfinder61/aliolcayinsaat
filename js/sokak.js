@@ -5,7 +5,8 @@
    img/manzara-sokak.json: kamera, güneş, lambalar, yürüyüş rotaları, şeritler, sabit sahnenin rotaya düşen gölgesi.
    Işık katsayıları Blender'da beyaz küplerle ölçüldü (gündüz, gece, tek lamba); sahnenin ışığı değişirse yeniden ölçülmeli.
    Ankara'da o saat yağmur, sulu kar ya da kar varsa (MET Norway, CC BY 4.0) sokağa da yağar; ?hava=heavysnow gibi MET
-   sembol koduyla (isteğe bağlı &ruzgar=hız,yön) denenir.
+   sembol koduyla (isteğe bağlı &ruzgar=hız,yön) denenir. Kar yağarken sabit sahnenin karlı görseli (aynı Blender sahnesi,
+   `kar` ile) yavaşça biner; gece gök gürültülü havada (?hava=heavyrainandthunder) şimşek çakar.
    Hareket azaltma açıksa tek kare çizilir, akmaz. WebGL2 yoksa yalnız görsel kalır. */
 (function () {
   'use strict';
@@ -186,7 +187,7 @@
   // (Ankara tahmini 6 saatte bir yenilenir), saatlik dizi o saatin sembolünü verir. Atıf footer'da yağış varken görünür.
   var HAVA_URL = 'https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=39.9334&lon=32.8597', SAKLA = 108e5;
   // tur ve siddet o an yağan (k ile yükselir, söner); istek MET'in istediği. Tür değişince önce eskisi diner, sonra yenisi başlar.
-  var HAVA = { tur: '', siddet: 0, k: 0, gercek: false, kel: 1, ruzgar: [0, 0], istek: ['', 0, false] }, taneler = [], KON, havaIstek = -6e4, havaKayit = null;
+  var HAVA = { tur: '', siddet: 0, k: 0, gercek: false, kel: 1, ortu: 0, ruzgar: [0, 0], istek: ['', 0, false, false] }, taneler = [], KON, havaIstek = -6e4, havaKayit = null;
   var kredi = document.querySelector('.alt__hava');
   function koni() {                                  // kamera yeri, yatay ileri ve sağ, eğim, yatay ve dikey açı
     var m = V.kamera.matris, f = [-m[8], -m[9], -m[10]], h = Math.hypot(f[0], f[1]);
@@ -222,11 +223,34 @@
     var tur = /sleet/.test(sembol) ? 'sulu' : /snow/.test(sembol) ? 'kar' : /rain/.test(sembol) ? 'yagmur' : '';
     var r = Math.min(+hiz || 0, 12), a = (+yon || 0) * Math.PI / 180;     // rüzgârın geldiği yön, kuzeyden saat yönünde
     HAVA.ruzgar = [-Math.sin(a) * r, -Math.cos(a) * r];                   // sahnede +x doğu, +y kuzey
-    HAVA.istek = [tur, !tur ? 0 : /^light/.test(sembol) ? .45 : /^heavy/.test(sembol) ? 1 : .7, gercek];
+    HAVA.istek = [tur, !tur ? 0 : /^light/.test(sembol) ? .45 : /^heavy/.test(sembol) ? 1 : .7, gercek, /thunder/.test(sembol)];
     var ani = azalt || !gorunur;                     // kimse bakmıyorsa geçiş beklemez: footer'a inen o anki havayı görür
     turDegis(ani);
-    if (ani) { HAVA.k = HAVA.siddet; HAVA.kel = tur ? 0 : 1; }
+    if (ani) { HAVA.k = HAVA.siddet; HAVA.kel = tur ? 0 : 1; HAVA.ortu = ortuHedef(); }
     if (tuval && ani) kare();
+  }
+  function ortuHedef() { var i = HAVA.istek; return i[0] === 'kar' ? .5 + .5 * i[1] : i[0] === 'sulu' ? .4 * i[1] : 0; }   // sulu kar az tutar
+  // şimşek: gece, gök gürültülü yağışta birkaç saniyede bir uzakta (350-900 m) kırık çizgi, bazen yalnız bulutun ardında
+  // parlama. Bir çakış ikişer atım: saniyede en çok iki parlama. Hareket azaltmada hiç çakmaz.
+  var SIM = { t0: -9, sonraki: 0, yol: [] };
+  function simsekKur() {
+    var K = KON, d = rnd(350, 900), a = rnd(-.85, .85) * d * K.tx, ust = K.c[2] + d * (K.e + K.ty) + 5, alt = rnd(-20, 0);   // taban hep binaların ardında
+    var bx = K.c[0] + K.i[0] * d + K.s[0] * a, by = K.c[1] + K.i[1] * d + K.s[1] * a, adim = (ust - alt) / 16, ana = [], u = 0;
+    function nokta(u, z) { return [bx + K.s[0] * u, by + K.s[1] * u, z]; }
+    for (var i = 0; i <= 16; i++) { ana.push(nokta(u, ust - i * adim)); u += rnd(-.5, .5) * adim; }
+    var j = Math.floor(rnd(4, 9)), kol = [ana[j]], yon = Math.random() < .5 ? -1 : 1, v = 0;   // bir dal yana sapar
+    for (i = 1; i <= 6; i++) { v += yon * rnd(.2, .8) * adim; kol.push(nokta(v + (ana[j][0] - bx) * K.s[0] + (ana[j][1] - by) * K.s[1], ana[j][2] - i * adim * .7)); }
+    SIM.yol = Math.random() < .3 ? [] : [ana, kol];
+    SIM.t0 = zaman;
+    var c = PV, w = c[3] * bx + c[7] * by + c[11] * ust + c[15], nx = ((c[0] * bx + c[4] * by + c[8] * ust + c[12]) / w + 1) / 2;
+    var r = kap.getBoundingClientRect(), gw = Math.max(r.width, r.height * V.kamera.boy[0] / V.kamera.boy[1]);   // object-fit: cover
+    parilti.style.background = 'radial-gradient(' + Math.round(gw * .3) + 'px 110% at ' + Math.round(nx * gw - (gw - r.width) / 2) +
+      'px 0, rgba(196,208,255,.6), rgba(196,208,255,.12) 60%, transparent), linear-gradient(rgba(170,185,240,.2), transparent)';
+  }
+  function zarf() {                                  // hafif bir ön çakış, ardından asıl; ışık hızla söner
+    var t = zaman - SIM.t0;
+    function p(t0, a) { var s = t - t0; return s < 0 ? 0 : a * Math.min(1, s / .03) * Math.exp(-s / .1); }
+    return t > 1.2 ? 0 : Math.min(1, p(0, .6) + p(.17, 1));
   }
   function saatlik(s) {                              // [zaman, sembol, rüzgâr hızı, yönü] dizisinden şu anki saat
     var simdi = Date.now();
@@ -347,6 +371,11 @@
     turDegis();
     HAVA.k += Math.max(-.4 * dt, Math.min(.4 * dt, HAVA.siddet - HAVA.k));
     HAVA.kel += Math.max(-dt, Math.min(dt, (HAVA.istek[0] || HAVA.k > .05 ? 0 : 1) - HAVA.kel));   // yağışta kelebek uçmaz
+    HAVA.ortu += Math.max(-dt / 30, Math.min(dt / 12, ortuHedef() - HAVA.ortu));   // kar ~12 sn'de örter, yarım dakikada çözülür
+    if (zaman > SIM.sonraki) {
+      SIM.sonraki = zaman + rnd(4, 12) / (.5 + HAVA.siddet);
+      if (HAVA.istek[3] && HAVA.k > .3 && kok.getAttribute('data-tema') === 'gece') simsekKur();
+    }
     var K = KON, w = HAVA.ruzgar;
     taneler.forEach(function (p) {
       var kx = p.kar ? .9 : .6;
@@ -359,7 +388,7 @@
     });
   }
 
-  function ciz(gece) {
+  function ciz(gece, sim) {
     nB = 0;
     var golgeli = [], islak = HAVA.tur === 'yagmur' || HAVA.tur === 'sulu';  // gölgesini çizecek nesnelerin örnek aralıkları
     yayalar.forEach(function (y) {
@@ -411,12 +440,28 @@
     EK = [.34, 0, 1];
     hz.forEach(function (h) { huzme(h[0], h[1]); });
     var nH = nB;
+    if (sim > .01) simsek(sim);
     yagis(gece);
     return { opak: nO, huzme: [nO, nH - nO], golgeli: golgeli, yagis: [nH, nB - nH] };
   }
   // damla: hız yönünde uçları sönen ince çizgi; tane: kameraya dönük yumuşak kenarlı yuvarlak. Uzaktakiler bir pikselden
   // inceye düşmesin diye genişler, o oranda saydamlaşır. Gece ışığı kare()'de (yağış ışığı + lambalar).
   var DAMLA = renk('#93a0b0'), TANE = [1, 1, 1], TANE_GECE = [1.6, 1.6, 1.6];
+  var SIMSEK = renk('#f4f6ff'), HALE = renk('#a9b8ff');
+  function simsek(s) {                               // her parça kameraya dönük, kesiti yumuşak (tür 6): ince çekirdek, geniş hale
+    var m = V.kamera.matris, ar = [m[8], m[9], m[10]], K = KON, pw = 2 * K.tx / tuval.width;
+    SIM.yol.forEach(function (yol, j) {
+      for (var i = 1; i < yol.length; i++) {
+        var a = yol[i - 1], b = yol[i], e = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+        var px = ((c[0] - K.c[0]) * K.i[0] + (c[1] - K.c[1]) * K.i[1]) * pw, y = [e[1] * ar[2] - e[2] * ar[1], e[2] * ar[0] - e[0] * ar[2], e[0] * ar[1] - e[1] * ar[0]];
+        var yl = Math.hypot(y[0], y[1], y[2]) || 1, z = j ? .6 : 1;
+        [[10, .35, HALE], [3, 1, SIMSEK]].forEach(function (k) {
+          var g = px * k[0] * z; EK = [s * k[1] * z, 0, 0];
+          koy(e, [y[0] / yl * g, y[1] / yl * g, y[2] / yl * g], [ar[0] * g, ar[1] * g, ar[2] * g], c, k[2], 6);
+        });
+      }
+    });
+  }
   function yagis(gece) {
     var n = Math.round(taneler.length * HAVA.k);
     if (!n) return;
@@ -457,6 +502,7 @@
     'vec3 srgb(vec3 c){c=clamp(c,0.,1.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}\n' +
     'vec3 hava(vec3 c){c=mix(vec3(dot(c,vec3(.213,.715,.072))),c,hs.y);return clamp((c-.5)*hs.z+.5,0.,1.)*hs.x;}\n' +  // CSS saturate contrast brightness
     'void main(){if(golge>.5){o=vec4(0.,0.,0.,golgeA);return;}float a=e.x;\n' +
+    'if(r.a>5.5){float g=1.-abs(yp.y)*2.;g*=g*a*smoothstep(0.,.1,1.-gl_FragCoord.y/yuk);o=vec4(srgb(r.rgb)*g,g);return;}\n' +   // şimşek: kesit ortası parlak, tepesi bulutta söner
     'if(r.a>3.5){float l=length(yp.xy),m=r.a>4.5?smoothstep(.5,.25,l):1.-4.*yp.x*yp.x;vec3 k=yk*(r.a>4.5?mix(.8,1.,smoothstep(.4,.15,l)):1.);\n' +  // tane yuvarlak, açık zeminde seçilsin diye kenarı gölgeli; damla uçta söner
     'for(int i=0;i<24;i++){if(i>=nl)break;vec3 d=lamba[i]-w;k+=lr*.7/max(dot(d,d),4.);}float g=a*m*smoothstep(0.,.18,1.-gl_FragCoord.y/yuk);o=vec4(srgb(r.rgb*k)*g,g);return;}\n' +
     'if(r.a>2.5){float t=yp.x+.5,s=yp.y*2.;float g=(1.-t)*(1.-t)*(1.-s*s)*a;o=vec4(r.rgb*g,g);return;}\n' +
@@ -534,6 +580,7 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     matrisler();
     kap.appendChild(tuval);
+    parilti = document.createElement('div'); parilti.className = 'alt__simsek'; kap.insertBefore(parilti, kap.firstChild);
     boyutla();
     return true;
   }
@@ -551,15 +598,33 @@
   }
   // yağışta gündüz görseli kapalı havaya döner: CSS süzgeci (saturate, contrast, brightness) yalnız görselin dolu piksellerine
   // işler, saydam gökyüzü olduğu gibi kalır; aynısı canlılara gölgelendiricide uygulanır. En yoğun yağıştaki değerler:
-  var SUZGEC = { yagmur: [.86, .7, .9], sulu: [.9, .7, .88], kar: [.92, .65, .85] }, sonSuzgec = '', gunduzGorsel = kap.querySelector('.manzara--gunduz');
+  var SUZGEC = { yagmur: [.86, .7, .9], sulu: [.9, .7, .88], kar: [.92, .65, .85] };
+  // gündüz görsellerine kapalı hava süzgeci, gece görsellerine şimşeğin aydınlığı; karlı görseller ilk karda eklenir
+  var KATMAN = { gunduz: [kap.querySelector('.manzara--gunduz')], gece: [kap.querySelector('.manzara--gece')] }, SON = {}, karlar = null, parilti;
+  function suz(k, f) { if (SON[k] !== f) { SON[k] = f; KATMAN[k].forEach(function (g) { if (g) g.style.filter = f; }); } }
+  function karKur() {
+    karlar = ['gunduz', 'gece'].map(function (k) {
+      var g = document.createElement('img');
+      g.className = 'manzara manzara--' + k + ' manzara--kar'; g.alt = ''; g.decoding = 'async'; g.loading = 'lazy';   // öbür temanınki gizliyken inmez
+      g.src = 'img/manzara-kar-' + k + '.webp';
+      kap.insertBefore(g, tuval); KATMAN[k].push(g); SON[k] = null;
+      return g;
+    });
+  }
 
   function kare() {
-    var gece = kok.getAttribute('data-tema') === 'gece', L = gece ? ISIK.gece : ISIK.gunduz, d = ciz(gece);
+    var gece = kok.getAttribute('data-tema') === 'gece', L = gece ? ISIK.gece : ISIK.gunduz, sim = gece && !azalt ? zarf() : 0, d = ciz(gece, sim);
     var gizle = !(HAVA.gercek && HAVA.tur && HAVA.k > 0);
     if (kredi && kredi.hidden !== gizle) kredi.hidden = gizle;       // atıf, MET'ten gelen yağış çizildiği sürece
     var f = HAVA.tur && !gece ? SUZGEC[HAVA.tur] : [1, 1, 1], hs = f.map(function (x) { return +(1 + (x - 1) * HAVA.k).toFixed(3); });
-    var fs = hs.join() === '1,1,1' ? '' : 'saturate(' + hs[1] + ') contrast(' + hs[2] + ') brightness(' + hs[0] + ')';
-    if (fs !== sonSuzgec && gunduzGorsel) gunduzGorsel.style.filter = sonSuzgec = fs;
+    if (HAVA.ortu > 0 && !karlar) karKur();          // süzgeçten önce: yeni görseller aynı karede süzülsün
+    suz('gunduz', hs.join() === '1,1,1' ? '' : 'saturate(' + hs[1] + ') contrast(' + hs[2] + ') brightness(' + hs[0] + ')');
+    if (gece) hs[0] = +(1 + .6 * sim).toFixed(3);
+    suz('gece', hs[0] === 1 || !gece ? '' : 'brightness(' + hs[0] + ')');
+    var po = String(+sim.toFixed(3));
+    if (parilti.style.opacity !== po) parilti.style.opacity = po;
+    var ko = String(+HAVA.ortu.toFixed(3));
+    if (karlar && karlar[0].style.opacity !== ko) karlar.forEach(function (g) { g.style.opacity = ko; });
     gl.viewport(0, 0, tuval.width, tuval.height);
     gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clearStencil(0);
     gl.depthMask(true); gl.colorMask(true, true, true, true);
@@ -582,7 +647,8 @@
     var lr = renk('#ffcf8f').map(function (c) { return c * L.lamba; });
     gl.uniform3fv(U.lr, lr); gl.uniform1i(U.nl, L.lamba ? Math.min(24, V.lambalar.length) : 0);
     gl.uniform3fv(U.lamba, new Float32Array([].concat.apply([], V.lambalar.slice(0, 24))));
-    gl.uniform3fv(U.yk, gece ? [.1, .11, .15] : [1, 1, 1]); gl.uniform3fv(U.hs, hs); gl.uniform1f(U.yuk, tuval.height);
+    gl.uniform3fv(U.yk, gece ? [.1 + .7 * sim, .11 + .75 * sim, .15 + .85 * sim] : [1, 1, 1]);   // şimşekte yağış parlar
+    gl.uniform3fv(U.hs, hs); gl.uniform1f(U.yuk, tuval.height);
     gl.uniform1f(U.golge, 0); gl.uniform1f(U.golgeA, GOLGE_A * hs[2]);       // süzgecin kıstığı karşıtlık gölgeyi de açar
     aralik([0, d.opak]);
     gl.depthMask(false);
