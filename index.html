@@ -25,8 +25,10 @@
 <meta name="theme-color" content="#f5f2ec">
 <link rel="preload" as="image" href="img/hero-poster.webp" fetchpriority="high">
 <script>
-/* ilk karede: kayıtlı gece teması, açılış perdesi (oturumun ilk ziyareti, hareket azaltma kapalıysa), maket gizli başlar */
+/* ilk karede: kayıtlı gece teması, açılış perdesi (oturumun ilk ziyareti, hareket azaltma kapalıysa), maket gizli başlar.
+   Adreste bölüm varsa (dil geçişi) ilk çizim ana betik bitene dek bekler: yavaş bağlantıda da geçiş inilen bölümden başlar. */
 (function () { var k = document.documentElement;
+  if (location.hash) { var l = document.createElement('link'); l.rel = 'expect'; l.href = '#betik-bitti'; l.setAttribute('blocking', 'render'); document.head.appendChild(l); }
   k.classList.add('sahne-gizli');
   try { if (localStorage.getItem('ao-tema') === 'gece') k.setAttribute('data-tema', 'gece'); } catch (h) {}
   try { if (!sessionStorage.getItem('ao-perde') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { k.classList.add('perde'); sessionStorage.setItem('ao-perde', 1); } } catch (h) {}
@@ -189,18 +191,18 @@ p { max-width: 34em; }
 .sorular details { border-bottom: 1px solid var(--cizgi); }
 .sorular summary { display: flex; justify-content: space-between; gap: 24px; padding: 20px 0; font-family: var(--font-baslik); font-size: 24px; line-height: 1.2; font-weight: 500; cursor: pointer; list-style: none; }
 .sorular summary::-webkit-details-marker { display: none; }
-.sorular summary::after { content: "+"; font-family: var(--font-govde); font-weight: 300; transition: transform .5s var(--egri); }
-.sorular details[open] summary::after { transform: rotate(45deg); }
-.sorular p { max-width: 34em; color: var(--murekkep-2); font-size: 16px; }
+.sorular summary::after { content: "+"; font-family: var(--font-govde); font-weight: 300; transition: transform .2s cubic-bezier(.4, 0, 1, 1); }
+.sorular details[open]:not(.kapaniyor) summary::after { transform: rotate(45deg); transition-duration: .28s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }   /* + dönüp × olur */
+.sorular p { max-width: 34em; color: var(--murekkep-2); font-size: 16px; overflow: hidden; }
 .sorular p::after { content: ""; display: block; height: 22px; }
 .sorular summary:hover::after { color: var(--vurgu); }
-/* açılıp kapanma: içerik yüksekliği 0fr→1fr kayar, cevap hafifçe aşağıdan belirir. Desteklemeyen tarayıcıda anında açılır. */
+/* dil geçişi (TR ⇄ EN ayrı sayfa): destekleyen tarayıcıda 250 ms çapraz geçiş; header (logo, tema, dil) ayrı yakalanır, yerinde durur.
+   Desteklemeyende ve hareket azaltmada anında. */
 @media (prefers-reduced-motion: no-preference) {
-  .sorular details::details-content { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s var(--egri), content-visibility .6s allow-discrete; }
-  .sorular details[open]::details-content { grid-template-rows: 1fr; }
-  .sorular p { min-height: 0; overflow: hidden; opacity: 0; transform: translateY(-8px); transition: opacity .45s ease, transform .6s var(--egri); }
-  .sorular details[open] p { opacity: 1; transform: none; transition-delay: .08s; }
+  @view-transition { navigation: auto; }
+  .ust { view-transition-name: ust; }
 }
+.anlik *, .anlik *::before, .anlik *::after { transition: none !important; }   /* adresteki bölüme inişte ilk kare son hâliyle */
 #sorular .iletisim { align-items: start; }
 #sorular .yigin { position: sticky; top: 120px; }
 .galeri { display: grid; gap: 20px; }
@@ -617,7 +619,7 @@ p { max-width: 34em; }
 
 </main>
 
-<footer class="alt">
+<footer class="alt" id="altbilgi">
   <div class="ic alt__ust">
     <div class="alt__marka">
       <span class="logo logo--tam" role="img" aria-label="Ali Olcay İnşaat"><i></i><i></i></span>
@@ -662,6 +664,13 @@ p { max-width: 34em; }
   function t(s) { return (window.AO_EN || {})[s] || s; }
   var kok = document.documentElement, azalt = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   kok.classList.add('js');
+  /* adreste bölüm varsa (dil geçişi): tarayıcının kendi kaydırması betikten sonra gelir, burada önceden yapılır. Betik bitene dek
+     geçişler kapalı: header, ekrandaki girişler, pafta ve WhatsApp çubuğu ilk karede son hâlinde, çapraz geçiş yazıdan yazıya olur.
+     Yalnız yeni gezinmede: yenilemede ve geri/ileride konumu tarayıcı geri yükler. */
+  var gz = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  var inis = (!gz || gz.type === 'navigate') && location.hash && document.getElementById(location.hash.slice(1));
+  if (inis) { kok.classList.add('anlik'); inis.scrollIntoView(); }
+  function ekranda(el) { var r = el.getBoundingClientRect(); return r.top <= innerHeight && r.bottom >= 0; }   // kenara değen de sayılır (IntersectionObserver gibi)
   if (window.innerHeight > 2000) kok.classList.add('uzun-cerceve');
 
   /* iskelet: görsel yüklenince parıltı durur (galeri sahnesinde üstteki görsel) */
@@ -690,7 +699,7 @@ p { max-width: 34em; }
     var gozcu = new IntersectionObserver(function (kayitlar) {
       kayitlar.forEach(function (k) { if (k.isIntersecting) { k.target.classList.add('gir'); gozcu.unobserve(k.target); } });
     }, { threshold: 0.1 });
-    girenler.forEach(function (el) { gozcu.observe(el); });
+    girenler.forEach(function (el) { gozcu.observe(el); if (inis && ekranda(el)) el.classList.add('gir'); });
     setTimeout(function () { girenler.forEach(function (el) { var r = el.getBoundingClientRect(); if (r.top < innerHeight) el.classList.add('gir'); }); }, 1200);
   } else girenler.forEach(function (el) { el.classList.add('gir'); });
 
@@ -755,10 +764,12 @@ p { max-width: 34em; }
       var ac = gorunen.size === 0; c.classList.toggle('acik', ac); c.inert = !ac;
     });
     engel.forEach(function (el) { io.observe(el); });
+    if (inis) { var ac = !engel.some(ekranda); c.classList.toggle('acik', ac); c.inert = !ac; }
   })();
   /* instagram: gömme betiği yalnız bölüme yaklaşınca yüklenir */
   (function () {
     var b = document.getElementById('insta'); if (!b || !('IntersectionObserver' in window)) return;
+    var elle = false; ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (o) { addEventListener(o, function () { elle = true; }, { once: true, passive: true }); });
     var io = new IntersectionObserver(function (g) {
       if (!g[0].isIntersecting) return; io.disconnect();
       var sc = document.createElement('script'); sc.async = true; sc.src = 'https://www.instagram.com/embed.js'; document.body.appendChild(sc);
@@ -766,6 +777,7 @@ p { max-width: 34em; }
 new MutationObserver(function () {
         var en = 0; [].forEach.call(b.querySelectorAll('iframe'), function (f) { f.classList.remove('iskelet'); en = Math.max(en, +f.getAttribute('height') || 0); });
         if (en) b.style.setProperty('--insta-h', en + 'px');
+        if (inis && !elle && b.compareDocumentPosition(inis) & 4) inis.scrollIntoView();   // kartlar geç büyür; altına inildiyse bölüm yerinde kalır
       }).observe(b, { childList: true, subtree: true, attributes: true, attributeFilter: ['height'] });
     }, { rootMargin: '600px 0px' });
     io.observe(b);
@@ -799,6 +811,7 @@ new MutationObserver(function () {
       if (!donuyor) { donuyor = true; requestAnimationFrame(dongu); }
     }
     ciz(simdi); window.addEventListener('scroll', olcP, { passive: true }); window.addEventListener('resize', olcP); olcP();
+    if (inis) { simdi = hedef; ciz(simdi); }   // inişte cephe baştan çizilmez, son hâliyle durur
   })();
 
   /* telefon menüsü */
@@ -840,6 +853,39 @@ new MutationObserver(function () {
   }
   temaDugmeleri.forEach(function (b) { b.addEventListener('click', function () { temaKoy(b.getAttribute('data-tema'), true); }); });
   temaKoy(tema, false);
+
+  /* sorular: cevap yükseklik ve opaklıkla açılır (280 ms, yavaşlayarak), kapanır (200 ms, hızlanarak); hareket azaltmada anında.
+     Tıklama yakalanır (klavyede Enter ve Boşluk da tıklamadır); açarken open hemen konur, kapanırken animasyon bitince kalkar. */
+  [].forEach.call(document.querySelectorAll('.sorular details'), function (d) {
+    var p = d.querySelector('p'), anim = null;
+    d.querySelector('summary').addEventListener('click', function (e) {
+      if (azalt || !p.animate) return;
+      e.preventDefault();
+      var ac = !d.open || d.classList.contains('kapaniyor'),
+        h = d.open ? p.getBoundingClientRect().height : 0, o = d.open ? +getComputedStyle(p).opacity : 0;   // yarıda dönerse o anki hâlden sürer
+      if (anim) anim.cancel();
+      d.classList.toggle('kapaniyor', !ac);
+      d.open = true;
+      var a = anim = p.animate([{ height: h + 'px', opacity: o }, { height: (ac ? p.getBoundingClientRect().height : 0) + 'px', opacity: ac ? 1 : 0 }],
+        { duration: ac ? 280 : 200, easing: ac ? 'cubic-bezier(.2, 0, 0, 1)' : 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' });
+      a.finished.then(function () {
+        if (!ac) { d.open = false; d.classList.remove('kapaniyor'); }
+        a.cancel(); if (anim === a) anim = null;
+      }, function () {});   // yarıda iptal edilince (yön değişti) bir şey yapma
+    });
+  });
+
+  /* dil değişince aynı bölümde kal: ekranın ortasındaki bölümün adresi dil bağlantısına eklenir (açılışta eklenmez) */
+  /* basınca hesaplanır (pointerdown): orta tık ve sağ tıkla yeni sekme de o anki bölümü alır; klavyede Enter tıklamadır */
+  [].forEach.call(document.querySelectorAll('a[hreflang]:not([aria-current])'), function (a) {
+    function adres() {
+      var orta = innerHeight / 2, b = [].filter.call(document.querySelectorAll('main > section[id], #altbilgi'), function (x) {
+        var r = x.getBoundingClientRect(); return r.top <= orta && r.bottom > orta;
+      })[0];
+      a.href = a.getAttribute('href').split('#')[0] + (b && b.id !== 'acilis' ? '#' + b.id : '');
+    }
+    a.addEventListener('pointerdown', adres); a.addEventListener('click', adres);
+  });
 
   /* sahne: maket yalnız Süreç bölümü ekrandayken görünür ve adımlarla kurulur (01 iskelet, 02 katlar, 03 cephe, 04 bitmiş) */
   var ust = document.getElementById('ust');
@@ -888,8 +934,10 @@ new MutationObserver(function () {
   function sahneYukle() { if (tel.matches) { if (tel.addEventListener) tel.addEventListener('change', sahneYukle, { once: true }); return; } var sc = document.createElement('script'); sc.src = 'js/sahne.min.js'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
   if (document.readyState === 'complete') sahneYukle(); else window.addEventListener('load', sahneYukle);
   olc();
+  if (inis) { kok.offsetHeight; kok.classList.remove('anlik'); }   // değişiklikler geçişsiz işlendi, geçişler geri açılır
 })();
 </script>
+<i id="betik-bitti" hidden></i>   <!-- adreste bölüm varken ilk çizim buraya dek bekler (head'deki rel=expect) -->
 <!-- footer sokağı canlı: arabalar ve yayalar (footer yaklaşınca veri iner) -->
 <script src="js/sokak.js" defer></script>
 </body>
