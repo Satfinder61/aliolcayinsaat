@@ -371,12 +371,10 @@ p { max-width: 34em; }
 
   #sorular .yigin { position: static; }   /* tek sütunda yapışkan giriş, altından kayan soruların üstüne biner */
 }
-@media (max-width: 560px) {   /* telefon: yan yana sığmaz; maket önce tek başına görünür, yazı üstünden geçer */
+@media (max-width: 560px) {   /* telefon: maket yok (sahne kodu da inmez); Süreç yalnız adımlarla durur */
   #surec .yarim { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  #sahne { inset: 0; width: 100%; height: 100%; }
-  .bolum--sahne { min-height: 0; display: block; padding-top: 0; }
-  .bolum--sahne::before { content: ""; display: block; height: 52vh; }
-  .bolum--sahne .ic > div { padding: 40px 0 0; background: linear-gradient(var(--kagit) 0 0); box-shadow: 0 0 0 100vmax var(--kagit); clip-path: inset(0 -100vmax -1px -100vmax); }
+  #sahne { display: none; }
+  .bolum--sahne { min-height: 0; display: block; }
 }
 @media (max-width: 560px) { .sira .dugme, .yigin > .dugme { width: 100%; justify-content: space-between; } .ust__logo .etiket { display: none; } }
 @media (prefers-reduced-motion: reduce) {
@@ -613,7 +611,7 @@ p { max-width: 34em; }
       </form>
     </div>
     <dl class="kunye">
-      <div><dt class="etiket">Phone</dt><dd><a href="tel:+905462915655">0546 291 56 55</a></dd></div>
+      <div><dt class="etiket">Phone</dt><dd><a href="tel:+905462915655">0 (546) 291 56 55</a></dd></div>
       <div><dt class="etiket">Email</dt><dd><a href="mailto:aliolcay5655@gmail.com">aliolcay5655@gmail.com</a></dd></div>
       <div><dt class="etiket">Instagram</dt><dd><a href="https://www.instagram.com/aliolcayinsaat/" target="_blank" rel="noopener">@aliolcayinsaat</a></dd></div>
     </dl>
@@ -640,7 +638,7 @@ p { max-width: 34em; }
     </nav>
     <div class="alt__sutun">
       <p class="etiket">Contact</p>
-      <a href="tel:+905462915655">0546 291 56 55</a>
+      <a href="tel:+905462915655">0 (546) 291 56 55</a>
       <a href="mailto:aliolcay5655@gmail.com">aliolcay5655@gmail.com</a>
       <a href="https://wa.link/i6fvfx" target="_blank" rel="noopener">WhatsApp</a>
     </div>
@@ -865,13 +863,13 @@ new MutationObserver(function () {
     var r = surec.getBoundingClientRect(), s = Math.min(.999, Math.max(0, (yuks * .5 - r.top) / Math.max(1, r.height))), etkin = Math.floor(s * adimlar.length);
     adimlar.forEach(function (el, n) { el.classList.toggle('etkin', n === etkin); });
     kok.classList.toggle('sahne-gizli', r.top > yuks || r.bottom < 0);
-    /* dar ekranda maket komşu bölümün altından kesik görünmez: yapışkan bir sütun gibi gelişte içeriğin (telefonda bölümün) üst
-       kenarıyla iner, gidişte içeriğin alt kenarıyla çıkar (telefonda kâğıdın arkasında kalır). İçerik .ic ölçülür: .yigin'in giriş
-       kayması yok. Sahne dikey kipte maketi tuval boyunun %16–57'sine koyar (bitmiş bina). */
+    /* tablette maket komşu bölümün altından kesik görünmez: yapışkan bir sütun gibi gelişte içeriğin üst kenarıyla iner, gidişte
+       alt kenarıyla çıkar. İçerik .ic ölçülür: .yigin'in giriş kayması yok. Sahne dikey kipte maketi tuval boyunun %16–57'sine
+       koyar (bitmiş bina). */
     var k = 0;
-    if (sahne && dar.matches) {
+    if (sahne && dar.matches && !tel.matches) {
       var t = tuval.getBoundingClientRect(), u = icerik.getBoundingClientRect(), taban = t.top - kay;
-      k = Math.max(0, (tel.matches ? r.top : u.top) - (taban + t.height * .16)) + Math.min(0, u.bottom - (taban + t.height * .57));
+      k = Math.max(0, u.top - (taban + t.height * .16)) + Math.min(0, u.bottom - (taban + t.height * .57));
     }
     if (k !== kay) { kay = k; tuval.style.transform = k ? 'translateY(' + k + 'px)' : ''; }
     if (sahne) { sahne.ilerleme(acildi ? ADIM[etkin] : 0); sahne.bolum(f); }
@@ -889,8 +887,8 @@ new MutationObserver(function () {
     setTimeout(function () { acildi = true; olc(); }, azalt ? 0 : 250);
     olc();
   }
-  /* hız: 3B sahne kodu (554 KB) sayfa yüklendikten sonra iner */
-  function sahneYukle() { var sc = document.createElement('script'); sc.src = 'js/sahne.min.js'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
+  /* hız: 3B sahne kodu (554 KB) sayfa yüklendikten sonra iner; telefonda maket yok, ekran genişlerse (yan çevirme) o zaman iner */
+  function sahneYukle() { if (tel.matches) { if (tel.addEventListener) tel.addEventListener('change', sahneYukle, { once: true }); return; } var sc = document.createElement('script'); sc.src = 'js/sahne.min.js'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
   if (document.readyState === 'complete') sahneYukle(); else window.addEventListener('load', sahneYukle);
   olc();
 })();
