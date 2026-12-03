@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function (i) { i.onerror = function () { document.documentElement.classList.add('webp-yok'); }; i.src = 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA=='; })(new Image());</script>   <!-- WebP çözemeyen tarayıcıda maskeler PNG'ye döner -->
 <title>Ali Olcay İnşaat, Ankara</title>
 <link rel="icon" href="img/favicon.png">
 <meta name="description" content="Ali Olcay İnşaat: Ankara'da konut ve kentsel dönüşüm projeleri.">
@@ -23,7 +24,10 @@
 <meta property="og:image:alt" content="Ali Olcay İnşaat'ın tamamlanan yapısı ve logosu">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f5f2ec">
-<link rel="preload" as="image" href="img/hero-poster.webp" fetchpriority="high">
+<!-- açılış afişi: dikey telefonda yalnız görünen dilimi (780px, yarı boyut) iner; koşul aşağıdaki video betiğiyle aynı -->
+<link rel="preload" as="image" href="img/hero-poster-dikey.webp" fetchpriority="high" media="(max-width: 760px) and (orientation: portrait)">
+<link rel="preload" as="image" href="img/hero-poster.webp" fetchpriority="high" media="not all and (max-width: 760px) and (orientation: portrait)">
+<noscript><style>.acilis__video { background: url("img/hero-poster.webp") 47% 50% / cover no-repeat; } .acilis__video::-webkit-media-controls { background: none; }</style></noscript>
 <script>
 /* ilk karede: kayıtlı gece teması, açılış perdesi (oturumun ilk ziyareti, hareket azaltma kapalıysa), maket gizli başlar.
    Adreste bölüm varsa (dil geçişi) ilk çizim ana betik bitene dek bekler: yavaş bağlantıda da geçiş inilen bölümden başlar. */
@@ -36,15 +40,17 @@
 </script>
 <style>
 @font-face { font-family: "Cormorant Garamond"; src: url("fonts/CormorantGaramond-500-latin.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Cormorant Garamond"; src: url("fonts/CormorantGaramond-500-latin-ext.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Cormorant Garamond"; src: url("fonts/CormorantGaramond-600-latin.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Cormorant Garamond"; src: url("fonts/CormorantGaramond-600-latin-ext.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Cormorant Garamond"; src: url("fonts/CormorantGaramond-500-latin-ext.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0100-011D, U+0120-012F, U+0132-015D, U+0160-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Cormorant Garamond"; src: url("fonts/CormorantGaramond-500-tr.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+011E-011F, U+0130, U+015E-015F; }
 @font-face { font-family: "Poppins"; src: url("fonts/Poppins-300-latin.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Poppins"; src: url("fonts/Poppins-300-latin-ext.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Poppins"; src: url("fonts/Poppins-300-latin-ext.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; unicode-range: U+0100-011D, U+0120-012F, U+0132-015D, U+0160-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Poppins"; src: url("fonts/Poppins-300-tr.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; unicode-range: U+011E-011F, U+0130, U+015E-015F; }
 @font-face { font-family: "Hanken Grotesk"; src: url("fonts/HankenGrotesk-400-latin.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Hanken Grotesk"; src: url("fonts/HankenGrotesk-400-latin-ext.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Hanken Grotesk"; src: url("fonts/HankenGrotesk-400-latin-ext.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0100-011D, U+0120-012F, U+0132-015D, U+0160-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Hanken Grotesk"; src: url("fonts/HankenGrotesk-400-tr.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+011E-011F, U+0130, U+015E-015F; }
 @font-face { font-family: "Hanken Grotesk"; src: url("fonts/HankenGrotesk-600-latin.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Hanken Grotesk"; src: url("fonts/HankenGrotesk-600-latin-ext.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Hanken Grotesk"; src: url("fonts/HankenGrotesk-600-latin-ext.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0100-011D, U+0120-012F, U+0132-015D, U+0160-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Hanken Grotesk"; src: url("fonts/HankenGrotesk-600-tr.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+011E-011F, U+0130, U+015E-015F; }
 :root { --ok-egri: cubic-bezier(.22,1,.36,1); --kose: 6px;
   /* Sakin lüks: fildişi kâğıt, lacivert mürekkep, ince çizgiler, zarif serif başlık. Gece'de aynı düzen koyu lacivertte. */
   --kagit: #f5f2ec; --kagit-2: #ece7de; --murekkep: #0c1626; --murekkep-2: #4b5567; --cizgi: rgba(12, 22, 38, .16);
@@ -129,9 +135,12 @@ p { max-width: 34em; }
 .logo i { position: absolute; inset: 0; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; background: var(--murekkep); transition: background-color .5s var(--egri); }
 .logo i + i { background: var(--logo-o); }
 .logo--mono { width: 65px; height: 40px; }
-.logo--mono i { --m: url("img/monogram-a.png"); } .logo--mono i + i { --m: url("img/monogram-o.png"); }
+.logo--mono i { --m: url("img/monogram-a.webp"); } .logo--mono i + i { --m: url("img/monogram-o.webp"); }
 .logo--tam { width: 132px; aspect-ratio: 838 / 700; }
-.logo--tam i { --m: url("img/logo-a.png"); } .logo--tam i + i { --m: url("img/logo-o.png"); }
+.logo--tam i { --m: url("img/logo-a.webp"); } .logo--tam i + i { --m: url("img/logo-o.webp"); }
+.webp-yok .logo--mono i { --m: url("img/monogram-a.png"); } .webp-yok .logo--mono i + i { --m: url("img/monogram-o.png"); }
+.webp-yok .logo--tam i { --m: url("img/logo-a.png"); } .webp-yok .logo--tam i + i { --m: url("img/logo-o.png"); }
+.webp-yok .pafta__cizim { -webkit-mask-image: url("img/cizim.png"); mask-image: url("img/cizim.png"); }
 .ust__logo .etiket { color: var(--murekkep); letter-spacing: .3em; transition: color .5s var(--egri); }
 .ust nav { display: flex; align-items: center; gap: 34px; margin-left: auto; }
 .ust nav a, .alt nav a, .tema button { font: 600 12px/20px var(--font-govde); letter-spacing: .16em; text-transform: uppercase; text-decoration: none; }
@@ -179,7 +188,7 @@ p { max-width: 34em; }
 .pafta > * { position: absolute; }
 .pafta__foto { inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
 .pafta__perde { inset: 0; overflow: hidden; }
-.pafta__cizim { inset: 0; position: absolute; background: currentColor; -webkit-mask: url("img/cizim.png") 0 0 / 100% 100% no-repeat; mask: url("img/cizim.png") 0 0 / 100% 100% no-repeat; }
+.pafta__cizim { inset: 0; position: absolute; background: currentColor; -webkit-mask: url("img/cizim.webp") 0 0 / 100% 100% no-repeat; mask: url("img/cizim.webp") 0 0 / 100% 100% no-repeat; }
 .pafta__tarama { left: 0; right: 0; top: 0; height: 1px; background: #a9d4ff; box-shadow: 0 0 14px 2px rgba(169,212,255,.7); opacity: 0; }
 .pafta__kunye { right: 14px; bottom: 14px; display: grid; min-width: 168px; border: 1px solid rgba(238,243,251,.55); background: rgba(27,54,95,.82); font: 300 9.5px/1.4 var(--font-etiket); letter-spacing: .2em; text-transform: uppercase; }
 .pafta__kunye span { padding: 5px 10px; } .pafta__kunye span + span { border-top: 1px solid rgba(238,243,251,.35); }
@@ -412,7 +421,9 @@ p { max-width: 34em; }
 <main class="katman" id="icerik">
 
 <section class="acilis" id="acilis" aria-label="Açılış">
-  <video class="acilis__video" id="video" muted playsinline preload="none" poster="img/hero-poster.webp" aria-hidden="true" tabindex="-1"><source src="media/hero-720-av1.mp4" type="video/mp4; codecs=av01.0.05M.10" media="(max-width: 760px)"><source src="media/hero-720.mp4" type="video/mp4" media="(max-width: 760px)"><source src="media/hero-1080-av1.mp4" type="video/mp4; codecs=av01.0.09M.10"><source src="media/hero-1080.mp4" type="video/mp4"><!-- AV1 önce (aynı kalite, yarı boyut); AV1 çözemeyen tarayıcı H.264 dosyasına düşer --></video>
+  <video class="acilis__video" id="video" muted playsinline preload="none" aria-hidden="true" tabindex="-1"><source src="media/hero-720-av1.mp4" type="video/mp4; codecs=av01.0.05M.10" media="(max-width: 760px)"><source src="media/hero-720.mp4" type="video/mp4" media="(max-width: 760px)"><source src="media/hero-1080-av1.mp4" type="video/mp4; codecs=av01.0.09M.10"><source src="media/hero-1080.mp4" type="video/mp4"><!-- AV1 önce (aynı kalite, yarı boyut); AV1 çözemeyen tarayıcı H.264 dosyasına düşer --></video>
+  <script>   /* afiş: dikey telefonda 1280px afişin object-position 47% ile görünen 780px dilimi (aynı pikseller); döndürünce değişir, tam afiş yükten sonra önceden iner */
+  (function (v, q) { function p() { v.poster = q.matches ? 'img/hero-poster-dikey.webp' : 'img/hero-poster.webp'; } p(); q.addEventListener('change', p); addEventListener('load', function () { if (q.matches) new Image().src = 'img/hero-poster.webp'; }); })(document.getElementById('video'), matchMedia('(max-width: 760px) and (orientation: portrait)'));</script>
   <div class="ic">
     <div class="acilis__kutu yigin">
       <p class="etiket belir" style="--i: 0; color: #dfe4ec" lang="tr">Ali Olcay İnşaat · Ankara</p>
@@ -915,7 +926,7 @@ new MutationObserver(function () {
       k = Math.max(0, u.top - (taban + t.height * .16)) + Math.min(0, u.bottom - (taban + t.height * .57));
     }
     if (k !== kay) { kay = k; tuval.style.transform = k ? 'translateY(' + k + 'px)' : ''; }
-    if (sahne) { sahne.ilerleme(acildi ? ADIM[etkin] : 0); sahne.bolum(f); }
+    if (sahne) { sahne.ilerleme(acildi ? ADIM[etkin] : 0); sahne.bolum(f); if (sahne.gizli) sahne.gizli(r.top > yuks || r.bottom < 0); }   // gizliyken yalnız ilerleme değişirken ve ilk ölçüm karelerinde çizer (önbellekteki eski sahne.min.js'te yok)
   }
   function iste() { if (!bekleyen) { bekleyen = true; requestAnimationFrame(olc); } }
   window.addEventListener('scroll', iste, { passive: true });
@@ -938,7 +949,7 @@ new MutationObserver(function () {
 })();
 </script>
 <i id="betik-bitti" hidden></i>   <!-- adreste bölüm varken ilk çizim buraya dek bekler (head'deki rel=expect) -->
-<!-- footer sokağı canlı: arabalar ve yayalar (footer yaklaşınca veri iner) -->
-<script src="js/sokak.js" defer></script>
+<!-- footer sokağı canlı: arabalar ve yayalar. Betik sayfa yüklendikten ya da footer yaklaştıktan sonra iner, açılış afişiyle bant paylaşmaz (footer yaklaşınca veri iner) -->
+<script>(function () { var s, io, m = document.querySelector('.alt__manzara'); function yukle() { if (s) return; if (io) io.disconnect(); s = document.createElement('script'); s.src = 'js/sokak.js'; document.body.appendChild(s); } if (m && 'IntersectionObserver' in window) { io = new IntersectionObserver(function (g) { if (g[0].isIntersecting) yukle(); }, { rootMargin: '1200px 0px' }); io.observe(m); } addEventListener('load', yukle); })();</script>
 </body>
 </html>
