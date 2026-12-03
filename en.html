@@ -368,6 +368,8 @@ p { max-width: 34em; }
   /* --s: tuval boyu, en-boy 0,45 sabit (sahne dikey kipte, maket tuval boyunun %16–57'sinde). Genişliğe göre büyür ama header ve
      alt çubuk arasına sığacak kadar; maket 45vw'lik sütunda ve ekranın dikey ortasında durur. */
   #sahne { --s: min(100vw, 2.4 * (100vh - 200px)); top: calc(50vh - var(--s) * .365); left: auto; right: calc(22.5vw - var(--s) * .225); width: calc(var(--s) * .45); height: var(--s); }
+
+  #sorular .yigin { position: static; }   /* tek sütunda yapışkan giriş, altından kayan soruların üstüne biner */
 }
 @media (max-width: 560px) {   /* telefon: yan yana sığmaz; maket önce tek başına görünür, yazı üstünden geçer */
   #surec .yarim { grid-template-columns: minmax(0, 1fr); gap: 40px; }
@@ -849,6 +851,7 @@ new MutationObserver(function () {
   var bolumler = ['acilis', 'hakkimizda', 'yeni-proje', 'surec', 'iletisim'].map(function (k) { return document.getElementById(k); });
   var adimlar = [].slice.call(document.querySelectorAll('#adimlar .adim')), surec = document.getElementById('surec');
   var bekleyen = false, acildi = false, ADIM = [.3, .5, .75, 1];
+  var tuval = document.getElementById('sahne'), icerik = surec.querySelector('.ic'), dar = matchMedia('(max-width: 980px)'), tel = matchMedia('(max-width: 560px)'), kay = 0;
 
   function olc() {
     bekleyen = false;
@@ -862,6 +865,15 @@ new MutationObserver(function () {
     var r = surec.getBoundingClientRect(), s = Math.min(.999, Math.max(0, (yuks * .5 - r.top) / Math.max(1, r.height))), etkin = Math.floor(s * adimlar.length);
     adimlar.forEach(function (el, n) { el.classList.toggle('etkin', n === etkin); });
     kok.classList.toggle('sahne-gizli', r.top > yuks || r.bottom < 0);
+    /* dar ekranda maket komşu bölümün altından kesik görünmez: yapışkan bir sütun gibi gelişte içeriğin (telefonda bölümün) üst
+       kenarıyla iner, gidişte içeriğin alt kenarıyla çıkar (telefonda kâğıdın arkasında kalır). İçerik .ic ölçülür: .yigin'in giriş
+       kayması yok. Sahne dikey kipte maketi tuval boyunun %16–57'sine koyar (bitmiş bina). */
+    var k = 0;
+    if (sahne && dar.matches) {
+      var t = tuval.getBoundingClientRect(), u = icerik.getBoundingClientRect(), taban = t.top - kay;
+      k = Math.max(0, (tel.matches ? r.top : u.top) - (taban + t.height * .16)) + Math.min(0, u.bottom - (taban + t.height * .57));
+    }
+    if (k !== kay) { kay = k; tuval.style.transform = k ? 'translateY(' + k + 'px)' : ''; }
     if (sahne) { sahne.ilerleme(acildi ? ADIM[etkin] : 0); sahne.bolum(f); }
   }
   function iste() { if (!bekleyen) { bekleyen = true; requestAnimationFrame(olc); } }
