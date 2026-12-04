@@ -207,6 +207,7 @@ p { max-width: 34em; }
 .sorular p { max-width: 34em; color: var(--murekkep-2); font-size: 16px; overflow: hidden; }
 .sorular p::after { content: ""; display: block; height: 22px; }
 .sorular summary:hover::after { color: var(--vurgu); }
+.sorular summary:focus-visible { outline: none; color: var(--vurgu); background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; }   /* menüdeki gibi: kutu çizgileri kesmez, odak yazı ve altındaki çizgide */
 /* dil geçişi (TR ⇄ EN ayrı sayfa): destekleyen tarayıcıda 250 ms çapraz geçiş; header (logo, tema, dil) ayrı yakalanır, yerinde durur.
    Desteklemeyende ve hareket azaltmada anında. */
 @media (prefers-reduced-motion: no-preference) {
@@ -892,23 +893,33 @@ new MutationObserver(function () {
   temaKoy(tema, false);
 
   /* sorular: cevap yükseklik ve opaklıkla açılır (280 ms, yavaşlayarak), kapanır (200 ms, hızlanarak); hareket azaltmada anında.
-     Tıklama yakalanır (klavyede Enter ve Boşluk da tıklamadır); açarken open hemen konur, kapanırken animasyon bitince kalkar. */
-  [].forEach.call(document.querySelectorAll('.sorular details'), function (d) {
+     Tıklama yakalanır (klavyede Enter ve Boşluk da tıklamadır); açarken open hemen konur, kapanırken animasyon bitince kalkar.
+     Aynı anda tek soru açık durur: biri açılınca açık olan, açılanla aynı 280 ms'de iki ucu yumuşak bir eğriyle kapanır;
+     böylece üstteki kapanırken aşağı kayan soru sarsılmadan yerine oturur. Hareket azaltmada öbürü anında kapanır. */
+  var sorular = [].slice.call(document.querySelectorAll('.sorular details'));
+  sorular.forEach(function (d) {
     var p = d.querySelector('p'), anim = null;
-    d.querySelector('summary').addEventListener('click', function (e) {
-      if (azalt || !p.animate) return;
-      e.preventDefault();
-      var ac = !d.open || d.classList.contains('kapaniyor'),
-        h = d.open ? p.getBoundingClientRect().height : 0, o = d.open ? +getComputedStyle(p).opacity : 0;   // yarıda dönerse o anki hâlden sürer
+    d.cevir = function (ac, yan) {   // yan: başka soru açıldığı için kendiliğinden kapanma
+      var h = d.open ? p.getBoundingClientRect().height : 0, o = d.open ? +getComputedStyle(p).opacity : 0;   // yarıda dönerse o anki hâlden sürer
       if (anim) anim.cancel();
       d.classList.toggle('kapaniyor', !ac);
       d.open = true;
       var a = anim = p.animate([{ height: h + 'px', opacity: o }, { height: (ac ? p.getBoundingClientRect().height : 0) + 'px', opacity: ac ? 1 : 0 }],
-        { duration: ac ? 280 : 200, easing: ac ? 'cubic-bezier(.2, 0, 0, 1)' : 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' });
+        { duration: ac || yan ? 280 : 200, easing: ac ? 'cubic-bezier(.2, 0, 0, 1)' : yan ? 'cubic-bezier(.4, 0, .2, 1)' : 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' });
       a.finished.then(function () {
         if (!ac) { d.open = false; d.classList.remove('kapaniyor'); }
         a.cancel(); if (anim === a) anim = null;
       }, function () {});   // yarıda iptal edilince (yön değişti) bir şey yapma
+    };
+    d.querySelector('summary').addEventListener('click', function (e) {
+      if (azalt || !p.animate) return;
+      e.preventDefault();
+      var ac = !d.open || d.classList.contains('kapaniyor');
+      if (ac) sorular.forEach(function (x) { if (x !== d && x.open && !x.classList.contains('kapaniyor')) x.cevir(false, true); });
+      d.cevir(ac);
+    });
+    d.addEventListener('toggle', function () {   // animasyonsuz yolda (hareket azaltma) tarayıcı açar; öbürlerini burada kapat
+      if (d.open && (azalt || !p.animate)) sorular.forEach(function (x) { if (x !== d) x.open = false; });
     });
   });
 
