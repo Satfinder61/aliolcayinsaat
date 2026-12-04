@@ -33,6 +33,9 @@
    Adreste bölüm varsa (dil geçişi) ilk çizim ana betik bitene dek bekler: yavaş bağlantıda da geçiş inilen bölümden başlar. */
 (function () { var k = document.documentElement;
   if (location.hash) { var l = document.createElement('link'); l.rel = 'expect'; l.href = '#betik-bitti'; l.setAttribute('blocking', 'render'); document.head.appendChild(l); }
+  /* çapraz geçiş: yeni sayfa 4 sn içinde çizilemezse (yavaş bağlantı, otomasyondan gelen fare olayı) Chrome geçişi kendisi atlar;
+     o geçiş pagereveal'a hiç verilmediğinden reddi konsola "Uncaught (in promise)" diye düşer. Sayfa yine doğru açılır; ret ilk anda yakalanır. */
+  if (document.activeViewTransition) document.activeViewTransition.ready.catch(function () {});
   k.classList.add('sahne-gizli');
   try { if (localStorage.getItem('ao-tema') === 'gece') k.setAttribute('data-tema', 'gece'); } catch (h) {}
   try { if (!sessionStorage.getItem('ao-perde') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { k.classList.add('perde'); sessionStorage.setItem('ao-perde', 1); } } catch (h) {}
@@ -716,11 +719,16 @@ p { max-width: 34em; }
   if (perde) { if (kok.classList.contains('perde')) setTimeout(function () { perde.remove(); kok.classList.remove('perde'); }, 1300); else perde.remove(); }
 
   /* sayfa içi bağlantılar: bölüme kayar, adrese #bölüm yazmaz, geçmişe kayıt eklemez; odak bölüme geçer. Betik yoksa düz çapa çalışır.
-     Dışarıdan #sorular gibi gelen adres açılışta yine o bölüme iner (inis). */
+     Dışarıdan #sorular gibi gelen adres açılışta yine o bölüme iner (inis).
+     Gidilen bölüm, kullanıcı kaydırmadıkça, dokunmadıkça ya da tuşa basmadıkça yerinde kalır: üstündeki içerik geç boy değiştirirse
+     (Instagram kartları) kayış sürerken yumuşakça yeni yere döner, durduysa anında düzelir (göze görünmez). */
+  var gidilen = inis, kayiyor = false;
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (o) { addEventListener(o, function () { gidilen = null; }, { passive: true }); });
+  addEventListener('scrollend', function () { kayiyor = false; });   // scrollend tanımayan tarayıcıda düzeltme hep yumuşak olur, yine doğru yere iner
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
     var el = document.getElementById(a.getAttribute('href').slice(1)); if (!el) return;
-    e.preventDefault();
+    e.preventDefault(); gidilen = el; kayiyor = !azalt;
     el.scrollIntoView({ behavior: azalt ? 'auto' : 'smooth', block: 'start' });
     if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
     el.focus({ preventScroll: true });
@@ -802,7 +810,6 @@ p { max-width: 34em; }
   /* instagram: gömme betiği yalnız bölüme yaklaşınca yüklenir */
   (function () {
     var b = document.getElementById('insta'); if (!b || !('IntersectionObserver' in window)) return;
-    var elle = false; ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (o) { addEventListener(o, function () { elle = true; }, { once: true, passive: true }); });
     var io = new IntersectionObserver(function (g) {
       if (!g[0].isIntersecting) return; io.disconnect();
       var sc = document.createElement('script'); sc.async = true; sc.src = 'https://www.instagram.com/embed.js'; document.body.appendChild(sc);
@@ -810,7 +817,7 @@ p { max-width: 34em; }
 new MutationObserver(function () {
         var en = 0; [].forEach.call(b.querySelectorAll('iframe'), function (f) { f.classList.remove('iskelet'); en = Math.max(en, +f.getAttribute('height') || 0); });
         if (en) b.style.setProperty('--insta-h', en + 'px');
-        if (inis && !elle && b.compareDocumentPosition(inis) & 4) inis.scrollIntoView();   // kartlar geç büyür; altına inildiyse bölüm yerinde kalır
+        if (gidilen && b.compareDocumentPosition(gidilen) & 4) gidilen.scrollIntoView({ behavior: kayiyor ? 'smooth' : 'auto' });   // kartlar geç boy değiştirir; altındaki bölüm yerinde kalır
       }).observe(b, { childList: true, subtree: true, attributes: true, attributeFilter: ['height'] });
     }, { rootMargin: '600px 0px' });
     io.observe(b);
