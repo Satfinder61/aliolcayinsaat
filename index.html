@@ -10,7 +10,7 @@
 <!-- paylaşım önizlemesi (WhatsApp, Instagram, Facebook, X). ponytail: alan adı www.aliolcayinsaat.com varsayıldı; site başka adreste yayınlanırsa üç satırdaki adres değişir -->
 <link rel="canonical" href="https://www.aliolcayinsaat.com/">
 <link rel="alternate" hreflang="tr" href="https://www.aliolcayinsaat.com/">
-<link rel="alternate" hreflang="en" href="https://www.aliolcayinsaat.com/en.html">
+<link rel="alternate" hreflang="en" href="https://www.aliolcayinsaat.com/en/">
 <link rel="alternate" hreflang="x-default" href="https://www.aliolcayinsaat.com/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
@@ -79,6 +79,7 @@ h1, h2, h3, p, dl, dd, ol, ul { margin: 0; padding: 0; }
 ol, ul { list-style: none; }
 a { color: inherit; }
 :focus-visible { outline: 1px solid var(--vurgu); outline-offset: 4px; }
+[tabindex="-1"]:focus { outline: none; }   /* sayfa içi bağlantıyla odak alan bölüm çerçevelenmez */
 
 #sahne { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
 .webgl-yok #sahne, .uzun-cerceve #sahne { display: none; }
@@ -432,7 +433,7 @@ p { max-width: 34em; }
       <button type="button" data-tema="gunduz" aria-pressed="true">Gündüz</button><span aria-hidden="true"></span><button type="button" data-tema="gece" aria-pressed="false">Gece</button>
     </div>
     <div class="tema dil">
-      <a href="./" hreflang="tr" lang="tr" aria-current="page">TR</a><span aria-hidden="true"></span><a href="en.html" hreflang="en" lang="en">EN</a>
+      <a href="./" hreflang="tr" lang="tr" aria-current="page">TR</a><span aria-hidden="true"></span><a href="en/" hreflang="en" lang="en">EN</a>
     </div>
     <button class="menu-dugme" type="button" aria-expanded="false" aria-controls="ust-menu"><span>Menü</span><i aria-hidden="true"></i></button>
   </div>
@@ -691,7 +692,7 @@ p { max-width: 34em; }
 
 <script>
 (function () {
-  /* kodun yazdığı metinler: en.html AO_EN sözlüğünü taşır (araclar/en_sayfa.py ekler), Türkçede metin olduğu gibi kalır */
+  /* kodun yazdığı metinler: İngilizce sayfa (en/) AO_EN sözlüğünü taşır (araclar/en_sayfa.py ekler), Türkçede metin olduğu gibi kalır */
   function t(s) { return (window.AO_EN || {})[s] || s; }
   var kok = document.documentElement, azalt = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   kok.classList.add('js');
@@ -714,7 +715,8 @@ p { max-width: 34em; }
   var perde = document.querySelector('.perde-ekran');
   if (perde) { if (kok.classList.contains('perde')) setTimeout(function () { perde.remove(); kok.classList.remove('perde'); }, 1300); else perde.remove(); }
 
-  /* sayfa içi bağlantılar */
+  /* sayfa içi bağlantılar: bölüme kayar, adrese #bölüm yazmaz, geçmişe kayıt eklemez; odak bölüme geçer. Betik yoksa düz çapa çalışır.
+     Dışarıdan #sorular gibi gelen adres açılışta yine o bölüme iner (inis). */
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
     var el = document.getElementById(a.getAttribute('href').slice(1)); if (!el) return;

@@ -10,6 +10,8 @@
    Hareket azaltma açıksa tek kare çizilir, akmaz. WebGL2 yoksa yalnız görsel kalır. */
 (function () {
   'use strict';
+  // görseller betiğin kendi adresine göre: sayfa alt klasörde (en/) olsa da site kökünden iner
+  var KOK = ((document.currentScript || {}).src || '').replace(/js\/sokak\.js[^/]*$/, '');
   var kap = document.querySelector('.alt__manzara');
   if (!kap || !window.WebGL2RenderingContext || !('IntersectionObserver' in window)) return;
   var azalt = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -606,7 +608,7 @@
     karlar = ['gunduz', 'gece'].map(function (k) {
       var g = document.createElement('img');
       g.className = 'manzara manzara--' + k + ' manzara--kar'; g.alt = ''; g.decoding = 'async'; g.loading = 'lazy';   // öbür temanınki gizliyken inmez
-      g.src = 'img/manzara-kar-' + k + '.webp';
+      g.src = KOK + 'img/manzara-kar-' + k + '.webp';
       kap.insertBefore(g, tuval); KATMAN[k].push(g); SON[k] = null;
       return g;
     });
@@ -680,8 +682,8 @@
   function yukle() {
     var resim = new Image();
     Promise.all([
-      fetch('img/manzara-sokak.json').then(function (r) { return r.json(); }),
-      new Promise(function (ok, hata) { resim.onload = ok; resim.onerror = hata; resim.src = 'img/manzara-derinlik.webp'; })
+      fetch(KOK + 'img/manzara-sokak.json').then(function (r) { return r.json(); }),
+      new Promise(function (ok, hata) { resim.onload = ok; resim.onerror = hata; resim.src = KOK + 'img/manzara-derinlik.webp'; })
     ]).then(function (s) {
       kur(s[0]);
       if (!glKur(resim)) return;
