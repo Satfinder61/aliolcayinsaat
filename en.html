@@ -349,22 +349,36 @@ p { max-width: 34em; }
 .js [data-gir].gir { opacity: 1; transform: none; transition: opacity 1.3s var(--egri), transform 1.3s var(--egri); transition-delay: calc(var(--i, 0) * 110ms); }
 
 /* telefon ve dar ekran menüsü: üst menü tam ekran listeye dönüşür */
-.menu-dugme { display: none; }
+.menu-dugme, .menu-alt { display: none; }
 @media (max-width: 1180px) {
   .tema { margin-left: auto; }
   .menu-dugme { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--murekkep); font: 600 12px/20px var(--font-govde); letter-spacing: .16em; text-transform: uppercase; cursor: pointer; }
   .menu-dugme i { position: relative; width: 22px; height: 7px; }
   .menu-dugme i::before, .menu-dugme i::after { content: ""; position: absolute; left: 0; right: 0; height: 1px; background: currentColor; transition: transform .5s var(--egri); }
   .menu-dugme i::before { top: 0; } .menu-dugme i::after { bottom: 0; }
-  .menu-acik .menu-dugme i::before { transform: translateY(3px) rotate(27deg); }
-  .menu-acik .menu-dugme i::after { transform: translateY(-3px) rotate(-27deg); }
+  .menu-acik .menu-dugme i::before { transform: translateY(3px) rotate(45deg); }   /* iki çizgi ortada dik kesişir: kare çarpı */
+  .menu-acik .menu-dugme i::after { transform: translateY(-3px) rotate(-45deg); }
   .ust.menu-acik { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .ust nav { position: fixed; inset: 0; z-index: -1; flex-direction: column; align-items: stretch; justify-content: center; gap: 0; margin: 0; padding: 96px max(24px, 6vw) 48px; background: var(--kagit); visibility: hidden; opacity: 0; transition: opacity .45s var(--egri), visibility 0s .45s; }
+  /* liste kalan boşluğun ortasında, iletişim en altta; sığmayan kısa ekranda (yatay telefon) menü kendi içinde kayar */
+  .ust nav { position: fixed; inset: 0; z-index: -1; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; margin: 0; padding: 0 max(24px, 6vw) calc(32px + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; background: var(--kagit); visibility: hidden; opacity: 0; transition: opacity .45s var(--egri), visibility 0s .45s; }
   .ust.menu-acik nav { visibility: visible; opacity: 1; transition: opacity .45s var(--egri); }
-  .ust nav a { padding: 14px 0; border-bottom: 1px solid var(--cizgi); background: none; font: 500 clamp(30px, 8vw, 44px)/1.15 var(--font-baslik); letter-spacing: 0; text-transform: none; opacity: 0; transform: translateY(16px); transition: opacity .6s var(--egri), transform .8s var(--egri), color .3s; }
-  .ust nav a:first-child { border-top: 1px solid var(--cizgi); }
-  .ust nav a:hover { color: var(--vurgu); }
-  .ust.menu-acik nav a { opacity: 1; transform: none; transition-delay: calc(var(--i) * 45ms + 80ms); }
+  /* üst boşluk (96px) yapışık kâğıt şerittir: kısa ekranda kayan menü üst çubuğun (80px) altına girerken logoyla çakışmaz */
+  .ust nav::before { content: ""; position: sticky; top: 0; z-index: 1; flex: none; height: 96px; background: linear-gradient(var(--kagit) 80px, transparent 92px); pointer-events: none; }
+  .ust nav > a { position: relative; flex: none; padding: 14px 0; background: none; font: 500 clamp(30px, 8vw, 44px)/1.15 var(--font-baslik); letter-spacing: 0; text-transform: none; opacity: 0; transform: translateY(12px); transition: opacity .6s var(--egri), transform .8s var(--egri), color .3s; }
+  .ust nav > a:first-child { margin-top: auto; }
+  /* ayırıcı çizgiler açılışta soldan sağa çizilir; ekranda olunan bölümün çizgisi mürekkep rengindedir (etkin dil gibi) */
+  .ust nav > a::after, .ust nav > a:first-child::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--cizgi); transform: scaleX(0); transform-origin: 0 50%; transition: transform .9s var(--ok-egri); }
+  .ust nav > a:first-child::before { top: 0; bottom: auto; }
+  .ust nav > a[aria-current]::after { background: currentColor; }
+  .ust nav > a:hover { color: var(--vurgu); }
+  .ust nav > a:focus-visible { outline: none; color: var(--vurgu); }   /* kutu çizgileri kesmesin: odak, yazı ve alt çizgi vurgu renginde */
+  .ust nav > a:focus-visible::after { height: 2px; background: currentColor; }
+  .ust.menu-acik nav > a { opacity: 1; transform: none; transition-delay: calc(var(--i) * 45ms + 80ms); }
+  .ust.menu-acik nav > a::after, .ust.menu-acik nav > a:first-child::before { transform: none; transition-delay: calc(var(--i) * 60ms + 120ms); }
+  .menu-alt { display: flex; flex-wrap: wrap; gap: 20px 40px; margin-top: auto; padding-top: 40px; opacity: 0; transition: opacity .5s var(--egri); }
+  .ust.menu-acik .menu-alt { opacity: 1; transition: opacity .8s var(--egri) .45s; }
+  .menu-alt div { display: grid; gap: 4px; min-width: 0; }
+  .ust .menu-alt a { justify-self: start; padding: 2px 0; font: 400 16px/1.5 var(--font-govde); letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
 }
 @media (max-width: 980px) {
   .yarim, .proje, .iletisim { grid-template-columns: minmax(0, 1fr); gap: 40px; }
@@ -410,6 +424,10 @@ p { max-width: 34em; }
       <a style="--i:3" href="#surec">Process</a>
       <a style="--i:4" href="#sorular">FAQ</a>
       <a style="--i:5" href="#iletisim">Contact</a>
+      <div class="menu-alt">   <!-- yalnız açılır menüde -->
+        <div><span class="etiket">Phone</span><a href="tel:+905462915655">0 (546) 291 56 55</a></div>
+        <div><span class="etiket">Email</span><a href="mailto:aliolcay5655@gmail.com">aliolcay5655@gmail.com</a></div>
+      </div>
     </nav>
     <div class="tema" role="group" aria-label="Theme">
       <button type="button" data-tema="gunduz" aria-pressed="true">Day</button><span aria-hidden="true"></span><button type="button" data-tema="gece" aria-pressed="false">Night</button>
@@ -830,11 +848,15 @@ new MutationObserver(function () {
 
   /* telefon menüsü */
   (function () {
-    var ustM = document.getElementById('ust'), dugme = ustM.querySelector('.menu-dugme'), yazi = dugme.querySelector('span');
+    var ustM = document.getElementById('ust'), dugme = ustM.querySelector('.menu-dugme'), yazi = dugme.querySelector('span'), linkler = ustM.querySelectorAll('nav > a');
     function menu(ac) {
       ustM.classList.toggle('menu-acik', ac); dugme.setAttribute('aria-expanded', ac ? 'true' : 'false');
       yazi.textContent = t(ac ? 'Kapat' : 'Menü'); kok.style.overflow = ac ? 'hidden' : '';
-      if (ac) { var ilk = ustM.querySelector('nav a'); setTimeout(function () { ilk.focus({ preventScroll: true }); }, 50); }
+      if (ac) {
+        var b = ortadaki();   // ekranda olunan bölüm menüde işaretlenir
+        [].forEach.call(linkler, function (a) { if (b && a.hash === '#' + b.id) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+        setTimeout(function () { linkler[0].focus({ preventScroll: true }); }, 50);
+      }
     }
     dugme.addEventListener('click', function () { menu(!ustM.classList.contains('menu-acik')); });
     [].forEach.call(ustM.querySelectorAll('nav a'), function (a) { a.addEventListener('click', function () { menu(false); }); });
@@ -891,11 +913,13 @@ new MutationObserver(function () {
 
   /* dil değişince aynı bölümde kal: ekranın ortasındaki bölümün adresi dil bağlantısına eklenir (açılışta eklenmez) */
   /* basınca hesaplanır (pointerdown): orta tık ve sağ tıkla yeni sekme de o anki bölümü alır; klavyede Enter tıklamadır */
+  function ortadaki() {   // ekranın dikey ortasındaki bölüm (dil bağlantısı ve telefon menüsü kullanır)
+    var orta = innerHeight / 2;
+    return [].filter.call(document.querySelectorAll('main > section[id], #altbilgi'), function (x) { var r = x.getBoundingClientRect(); return r.top <= orta && r.bottom > orta; })[0];
+  }
   [].forEach.call(document.querySelectorAll('a[hreflang]:not([aria-current])'), function (a) {
     function adres() {
-      var orta = innerHeight / 2, b = [].filter.call(document.querySelectorAll('main > section[id], #altbilgi'), function (x) {
-        var r = x.getBoundingClientRect(); return r.top <= orta && r.bottom > orta;
-      })[0];
+      var b = ortadaki();
       a.href = a.getAttribute('href').split('#')[0] + (b && b.id !== 'acilis' ? '#' + b.id : '');
     }
     a.addEventListener('pointerdown', adres); a.addEventListener('click', adres);
