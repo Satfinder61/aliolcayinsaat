@@ -955,7 +955,10 @@ new MutationObserver(function () {
       a = bolumler[i].offsetTop + bolumler[i].offsetHeight / 2; b = bolumler[i + 1].offsetTop + bolumler[i + 1].offsetHeight / 2;
       if (orta >= b) f = i + 1; else if (orta > a) { f = i + (orta - a) / (b - a); break; } else break;
     }
-    var r = surec.getBoundingClientRect(), s = Math.min(.999, Math.max(0, (yuks * .5 - r.top) / Math.max(1, r.height))), etkin = Math.floor(s * adimlar.length);
+    /* maketli ekranda dört adım, bölümün alt kenarı ekranın altına gelmeden biter: Teslim'de Sorular alttan binmeden bina zeminiyle
+       (dükkân önü, arabalar, ağaçlar) tam görünür. Telefonda maket yok, adım ekranın ortasındakini izler. */
+    var r = surec.getBoundingClientRect(), boy = tel.matches ? r.height : Math.max(r.height * .5, r.height - yuks * .5);
+    var s = Math.min(.999, Math.max(0, (yuks * .5 - r.top) / Math.max(1, boy))), etkin = Math.floor(s * adimlar.length);
     adimlar.forEach(function (el, n) { el.classList.toggle('etkin', n === etkin); });
     kok.classList.toggle('sahne-gizli', r.top > yuks || r.bottom < 0);
     /* tablette maket komşu bölümün altından kesik görünmez: yapışkan bir sütun gibi gelişte içeriğin üst kenarıyla iner, gidişte
