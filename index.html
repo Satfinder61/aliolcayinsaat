@@ -337,6 +337,7 @@ p { max-width: 34em; }
 .alt__son > .alt__cagri { justify-self: end; }
 .alt__durum { justify-self: center; text-align: center; }
 .alt__durum a { color: inherit; }
+.alt__durum-ikon { width: 1.5em; height: 1.5em; vertical-align: -.4em; margin-right: .4em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 760px) { .alt__son { grid-template-columns: 1fr; } .alt__son > .alt__cagri, .alt__durum { justify-self: start; text-align: left; } }
 .alt__cagri { display: inline-flex; align-items: center; gap: 8px; color: var(--murekkep); font-weight: 600; text-decoration: none; }
 .alt__cagri svg { width: 15px; height: 15px; fill: currentColor; transition: transform .45s var(--ok-egri); }
@@ -683,7 +684,7 @@ p { max-width: 34em; }
   </div>
   <div class="ic alt__son">
     <span>© 2026 Ali Olcay İnşaat · Ankara</span>
-    <p class="alt__durum" aria-live="polite" hidden><span class="alt__durum-metin"></span> · <a href="https://www.met.no/en" target="_blank" rel="noopener">MET&nbsp;Norway</a></p>
+    <p class="alt__durum" aria-live="polite" hidden><svg class="alt__durum-ikon" viewBox="0 0 24 24" aria-hidden="true"></svg><span class="alt__durum-metin"></span> · <a href="https://www.met.no/en" target="_blank" rel="noopener">MET&nbsp;Norway</a></p>
     <a class="alt__cagri" href="https://wa.link/i6fvfx" target="_blank" rel="noopener">WhatsApp'tan yazın<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg></a>
   </div>
   <!-- manzara: Blender sahnesi (araclar/blender/sokak.py): Ali Olcay binası ve sokağı; gündüz ve gece için ayrı görsel.
@@ -995,7 +996,7 @@ new MutationObserver(function () {
     olc();
   }
   /* hız: 3B sahne kodu (554 KB) sayfa yüklendikten sonra iner; telefonda maket yok, ekran genişlerse (yan çevirme) o zaman iner */
-  function sahneYukle() { if (tel.matches) { if (tel.addEventListener) tel.addEventListener('change', sahneYukle, { once: true }); return; } var sc = document.createElement('script'); sc.src = 'js/sahne.min.js?v=20261208s'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
+  function sahneYukle() { if (tel.matches) { if (tel.addEventListener) tel.addEventListener('change', sahneYukle, { once: true }); return; } var sc = document.createElement('script'); sc.src = 'js/sahne.min.js?v=20261208t'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
   if (document.readyState === 'complete') sahneYukle(); else window.addEventListener('load', sahneYukle);
   olc();
   if (inis) { kok.offsetHeight; kok.classList.remove('anlik'); }   // değişiklikler geçişsiz işlendi, geçişler geri açılır
@@ -1004,8 +1005,11 @@ new MutationObserver(function () {
 <!-- Ankara'nın o saatteki havası (MET Norway): maket ve footer sokağı ortak kullanır, veri bir kez iner -->
 <!-- footer ortası: Ankara'nın şu anki havası (hava.js'in 'hava' olayı; sıcaklık MET'in anlık değeri, atıf yanında) -->
 <script>(function () { var k = document.querySelector('.alt__durum'); if (!k) return; var m = k.querySelector('.alt__durum-metin'), A = {clearsky:'açık',fair:'az bulutlu',partlycloudy:'parçalı bulutlu',cloudy:'kapalı',fog:'sisli'};
+  var IK = (function () { var S = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', M = '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', B = '<path d="M7 19h10a4 4 0 0 0 .4-7.98A6 6 0 0 0 6 12.2 3.4 3.4 0 0 0 7 19z"/>', U = '<g transform="translate(0 -4)">' + B + '</g>';
+    return function (y) { var g = /_night/.test(y), b = y.split('_')[0];   // MET sembolüne çizgi ikon: güneş/ay, bulut, yağış
+      return /thunder/.test(y) ? U + '<path d="M13 15l-3 4h4l-3 4"/>' : /snow/.test(y) ? U + '<path stroke-width="2.4" d="M8.5 19h.01M12.5 21h.01M16.5 19h.01"/>' : /sleet|rain/.test(y) ? U + '<path d="M9 18l-1 3M13 18l-1 3M17 18l-1 3"/>' : b === 'fog' ? '<path d="M4 8h16M3 12h18M5 16h14"/>' : b === 'cloudy' ? B : b === 'clearsky' ? (g ? M : S) : '<g transform="translate(-.5 -.5) scale(.55)" stroke-width="2.7">' + (g ? M : S) + '</g><g transform="translate(4 4) scale(.85)" stroke-width="1.75">' + B + '</g>'; }; })();
   function yaz(d) { var y = String(d && d.sembol || ''), b = y.split('_')[0], t = /thunder/.test(y)?'gök gürültülü':/snow/.test(y)?(/light/.test(y)?'hafif karlı':/heavy/.test(y)?'yoğun karlı':'karlı'):/sleet/.test(y)?'karla karışık yağmurlu':/rain/.test(y)?(/light/.test(y)?'hafif yağmurlu':/heavy/.test(y)?'kuvvetli yağmurlu':'yağmurlu'):A[b]; if (!t) { k.hidden = true; return; }
-    var c = d.sicaklik; m.textContent = 'Ankara şimdi: ' + (typeof c === 'number' ? String(Math.round(c)).replace('-', '−') + ' °C, ' : '') + t; k.hidden = false; }
+    var c = d.sicaklik; m.textContent = 'Ankara şimdi: ' + (typeof c === 'number' ? String(Math.round(c)).replace('-', '−') + ' °C, ' : '') + t; k.querySelector('.alt__durum-ikon').innerHTML = IK(y); k.hidden = false; }
   document.addEventListener('hava', function (e) { yaz(e.detail); }); if (window.havaDurumu) yaz(window.havaDurumu); })();</script>
 <script src="js/hava.js?v=20261208s" defer></script>
 <i id="betik-bitti" hidden></i>   <!-- adreste bölüm varken ilk çizim buraya dek bekler (head'deki rel=expect) -->
