@@ -335,7 +335,11 @@ p { max-width: 34em; }
 .alt__sutun .etiket { margin-bottom: 6px; }
 .alt .alt__sutun a { padding: 2px 0; font: 400 15px/1.5 var(--font-govde); letter-spacing: 0; text-transform: none; text-decoration: none; color: var(--murekkep); background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .5s var(--egri); }
 .alt .alt__sutun a:hover, .alt .alt__sutun a:focus-visible { background-size: 100% 1px; }
-.alt__son { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-top: clamp(48px, 6vw, 72px); font-size: 13px; color: var(--murekkep-2); }
+.alt__son { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px 24px; margin-top: clamp(48px, 6vw, 72px); font-size: 13px; color: var(--murekkep-2); }
+.alt__son > .alt__cagri { justify-self: end; }
+.alt__durum { justify-self: center; text-align: center; }
+.alt__durum a { color: inherit; }
+@media (max-width: 760px) { .alt__son { grid-template-columns: 1fr; } .alt__son > .alt__cagri, .alt__durum { justify-self: start; text-align: left; } }
 .alt__cagri { display: inline-flex; align-items: center; gap: 8px; color: var(--murekkep); font-weight: 600; text-decoration: none; }
 .alt__cagri svg { width: 15px; height: 15px; fill: currentColor; transition: transform .45s var(--ok-egri); }
 .alt__cagri:hover svg, .alt__cagri:focus-visible svg { transform: translateX(4px); }
@@ -681,7 +685,8 @@ p { max-width: 34em; }
     </div>
   </div>
   <div class="ic alt__son">
-    <span>© 2026 Ali Olcay İnşaat · Ankara<span class="alt__hava" hidden> · Weather data: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</span></span>
+    <span>© 2026 Ali Olcay İnşaat · Ankara</span>
+    <p class="alt__durum" aria-live="polite" hidden><span class="alt__durum-metin"></span> · <a href="https://www.met.no/en" target="_blank" rel="noopener">MET&nbsp;Norway</a></p>
     <a class="alt__cagri" href="https://wa.link/i6fvfx" target="_blank" rel="noopener">Message on WhatsApp<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg></a>
   </div>
   <!-- manzara: Blender sahnesi (araclar/blender/sokak.py): Ali Olcay binası ve sokağı; gündüz ve gece için ayrı görsel.
@@ -1000,7 +1005,12 @@ new MutationObserver(function () {
 })();
 </script>
 <!-- Ankara'nın o saatteki havası (MET Norway): maket ve footer sokağı ortak kullanır, veri bir kez iner -->
-<script src="../js/hava.js" defer></script>
+<!-- footer ortası: Ankara'nın şu anki havası (hava.js'in 'hava' olayı; sıcaklık MET'in anlık değeri, atıf yanında) -->
+<script>(function () { var k = document.querySelector('.alt__durum'); if (!k) return; var m = k.querySelector('.alt__durum-metin'), A = {clearsky:'clear',fair:'fair',partlycloudy:'partly cloudy',cloudy:'cloudy',fog:'foggy'};
+  function yaz(d) { var y = String(d && d.sembol || ''), b = y.split('_')[0], t = /thunder/.test(y)?'thunderstorms':/snow/.test(y)?(/light/.test(y)?'light snow':/heavy/.test(y)?'heavy snow':'snow'):/sleet/.test(y)?'sleet':/rain/.test(y)?(/light/.test(y)?'light rain':/heavy/.test(y)?'heavy rain':'rain'):A[b]; if (!t) { k.hidden = true; return; }
+    var c = d.sicaklik; m.textContent = 'Ankara now: ' + (typeof c === 'number' ? String(Math.round(c)).replace('-', '−') + ' °C, ' : '') + t; k.hidden = false; }
+  document.addEventListener('hava', function (e) { yaz(e.detail); }); if (window.havaDurumu) yaz(window.havaDurumu); })();</script>
+<script src="../js/hava.js?v=20261208s" defer></script>
 <i id="betik-bitti" hidden></i>   <!-- adreste bölüm varken ilk çizim buraya dek bekler (head'deki rel=expect) -->
 <!-- footer sokağı canlı: arabalar ve yayalar. Betik sayfa yüklendikten ya da footer yaklaştıktan sonra iner, açılış afişiyle bant paylaşmaz (footer yaklaşınca veri iner) -->
 <script>(function () { var s, io, m = document.querySelector('.alt__manzara'); function yukle() { if (s) return; if (io) io.disconnect(); s = document.createElement('script'); s.src = '../js/sokak.js'; document.body.appendChild(s); } if (m && 'IntersectionObserver' in window) { io = new IntersectionObserver(function (g) { if (g[0].isIntersecting) yukle(); }, { rootMargin: '1200px 0px' }); io.observe(m); } addEventListener('load', yukle); })();</script>
