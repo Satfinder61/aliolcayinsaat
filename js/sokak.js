@@ -6,7 +6,8 @@
    Işık katsayıları Blender'da beyaz küplerle ölçüldü (gündüz, gece, tek lamba); sahnenin ışığı değişirse yeniden ölçülmeli.
    Ankara'da o saat yağmur, sulu kar ya da kar varsa (MET Norway, CC BY 4.0; veri js/hava.js'ten, maketle ortak) sokağa da yağar; ?hava=heavysnow gibi MET
    sembol koduyla (isteğe bağlı &ruzgar=hız,yön) denenir. Kar yağarken sabit sahnenin karlı görseli (aynı Blender sahnesi,
-   `kar` ile) yavaşça biner; gece gök gürültülü havada (?hava=heavyrainandthunder) şimşek çakar.
+   `kar` ile) yavaşça biner; yağmurda ve sulu karda ıslak görseli (`islak`: koyu, parlak yol, birikintiler) biner, bordür
+   dibinde su akar (JSON'daki oluklar), rüzgâr esintilerle artıp azalır; gece gök gürültülü havada (?hava=heavyrainandthunder) şimşek çakar.
    Hareket azaltma açıksa tek kare çizilir, akmaz. WebGL2 yoksa yalnız görsel kalır. */
 (function () {
   'use strict';
@@ -187,7 +188,7 @@
   // --- yağış: Ankara'nın o saatteki havası. Damlalar ve taneler kameranın görüş konisinde düşer, rüzgârla kayar ---
   // Veri js/hava.js'ten (MET Norway, saatlik sembol ve rüzgâr); atıf footer'da yağış varken görünür.
   // tur ve siddet o an yağan (k ile yükselir, söner); istek MET'in istediği. Tür değişince önce eskisi diner, sonra yenisi başlar.
-  var HAVA = { tur: '', siddet: 0, k: 0, gercek: false, kel: 1, ortu: 0, ruzgar: [0, 0], istek: ['', 0, false, false] }, taneler = [], KON;
+  var HAVA = { tur: '', siddet: 0, k: 0, gercek: false, kel: 1, ortu: 0, islak: 0, esinti: 1, ruzgar: [0, 0], istek: ['', 0, false, false] }, taneler = [], KON;
   var kredi = document.querySelector('.alt__hava');
   function koni() {                                  // kamera yeri, yatay ileri ve sağ, eğim, yatay ve dikey açı
     var m = V.kamera.matris, f = [-m[8], -m[9], -m[10]], h = Math.hypot(f[0], f[1]);
@@ -221,14 +222,15 @@
   }
   function havaKoy(sembol, hiz, yon, gercek) {
     var tur = /sleet/.test(sembol) ? 'sulu' : /snow/.test(sembol) ? 'kar' : /rain/.test(sembol) ? 'yagmur' : '';
-    var r = Math.min(+hiz || 0, 12), a = (+yon || 0) * Math.PI / 180;     // rüzgârın geldiği yön, kuzeyden saat yönünde
+    var r = Math.min(+hiz || (tur ? 1.5 : 0), 12), a = (hiz ? +yon || 0 : 250) * Math.PI / 180;   // geldiği yön, kuzeyden saat yönünde; yağışta veri yoksa hafif batı rüzgârı
     HAVA.ruzgar = [-Math.sin(a) * r, -Math.cos(a) * r];                   // sahnede +x doğu, +y kuzey
     HAVA.istek = [tur, !tur ? 0 : /^light/.test(sembol) ? .45 : /^heavy/.test(sembol) ? 1 : .7, gercek, /thunder/.test(sembol)];
     var ani = azalt || !gorunur;                     // kimse bakmıyorsa geçiş beklemez: footer'a inen o anki havayı görür
     turDegis(ani);
-    if (ani) { HAVA.k = HAVA.siddet; HAVA.kel = tur ? 0 : 1; HAVA.ortu = ortuHedef(); }
+    if (ani) { HAVA.k = HAVA.siddet; HAVA.kel = tur ? 0 : 1; HAVA.ortu = ortuHedef(); HAVA.islak = islakHedef(); }
     if (tuval && ani) kare();
   }
+  function islakHedef() { var i = HAVA.istek; return i[0] === 'yagmur' ? .55 + .45 * i[1] : i[0] === 'sulu' ? .5 * i[1] : 0; }   // sulu karda yol yarı ıslak
   function ortuHedef() { var i = HAVA.istek; return i[0] === 'kar' ? .5 + .5 * i[1] : i[0] === 'sulu' ? .4 * i[1] : 0; }   // sulu kar az tutar
   // şimşek: gece, gök gürültülü yağışta birkaç saniyede bir uzakta (350-900 m) kırık çizgi, bazen yalnız bulutun ardında
   // parlama. Bir çakış ikişer atım: saniyede en çok iki parlama. Hareket azaltmada hiç çakmaz.
@@ -259,6 +261,7 @@
 
   function kur(veri) {
     V = veri;
+    akisKur();
     ROTA = veri.rotalar.map(function (r) { return new Rota(r); });
     SERIT = veri.seritler.map(function (s) { return { y: s.y, yon: s.yon, x0: s.x0, golge: s.golge, sonraki: rnd(0, 4) }; });
     ROTA.forEach(function (r) {
@@ -347,11 +350,14 @@
     HAVA.k += Math.max(-.4 * dt, Math.min(.4 * dt, HAVA.siddet - HAVA.k));
     HAVA.kel += Math.max(-dt, Math.min(dt, (HAVA.istek[0] || HAVA.k > .05 ? 0 : 1) - HAVA.kel));   // yağışta kelebek uçmaz
     HAVA.ortu += Math.max(-dt / 30, Math.min(dt / 12, ortuHedef() - HAVA.ortu));   // kar ~12 sn'de örter, yarım dakikada çözülür
+    HAVA.islak += Math.max(-dt / 90, Math.min(dt / 10, islakHedef() - HAVA.islak));   // yol ~10 sn'de ıslanır, bir buçuk dakikada kurur
+    // esinti: birkaç saniyede bir rüzgâr artıp azalır (maketteki gibi); yağış eğimi ve sürüklenme onunla değişir
+    HAVA.esinti = 1 + .6 * Math.pow(.5 + .5 * Math.sin(zaman * .7 + 2 * Math.sin(zaman * .23)), 3);
     if (zaman > SIM.sonraki) {
       SIM.sonraki = zaman + rnd(4, 12) / (.5 + HAVA.siddet);
       if (HAVA.istek[3] && HAVA.k > .3 && kok.getAttribute('data-tema') === 'gece') simsekKur();
     }
-    var K = KON, w = HAVA.ruzgar;
+    var K = KON, w = [HAVA.ruzgar[0] * HAVA.esinti, HAVA.ruzgar[1] * HAVA.esinti];
     taneler.forEach(function (p) {
       var kx = p.kar ? .9 : .6;
       p.x += w[0] * kx * dt; p.y += w[1] * kx * dt; p.z -= p.v * dt;
@@ -412,12 +418,40 @@
       });
     }
     var nO = nB;
+    if (HAVA.islak > .05) akis(gece);
     EK = [.34, 0, 1];
     hz.forEach(function (h) { huzme(h[0], h[1]); });
     var nH = nB;
     if (sim > .01) simsek(sim);
     yagis(gece);
     return { opak: nO, huzme: [nO, nH - nO], golgeli: golgeli, yagis: [nH, nB - nH] };
+  }
+  // bordür dibinde akan su: ıslak görseldeki su şeridinin üstünde, akış yönünde kayan ince parıltılar (gündüz gök, gece lamba)
+  var AKIS = [], SU = renk('#c9d4e2'), SU_GECE = renk('#ffcf8f').map(function (c) { return c * .5; });
+  function akisKur() {
+    (V.oluklar || []).forEach(function (k) {
+      var L = [0];
+      for (var i = 1; i < k.length; i++) L.push(L[i - 1] + Math.hypot(k[i][0] - k[i - 1][0], k[i][1] - k[i - 1][1], k[i][2] - k[i - 1][2]));
+      var p = [], son = L[L.length - 1];
+      for (var s = 0; s < son; s += rnd(1.2, 3)) p.push({ s: s, v: rnd(1.1, 1.8), b: rnd(.6, 1.4) });
+      AKIS.push({ k: k, L: L, p: p });
+    });
+  }
+  function akis(gece) {
+    var rk = gece ? SU_GECE : SU;
+    EK = [.55 * HAVA.islak, 0, 1];
+    AKIS.forEach(function (o) {
+      var k = o.k, L = o.L, son = L[L.length - 1], j = 0;
+      o.p.forEach(function (q) {
+        var s = (q.s + q.v * zaman) % son;
+        while (j > 0 && L[j] > s) j--;
+        while (j < L.length - 2 && L[j + 1] < s) j++;
+        var a = k[j], b = k[j + 1], d = L[j + 1] - L[j] || 1, f = (s - L[j]) / d, e = [(b[0] - a[0]) / d, (b[1] - a[1]) / d, (b[2] - a[2]) / d];
+        var c = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f + .03], u = -q.b;   // parlak uç önde
+        EK[0] = .55 * HAVA.islak * Math.min(1, s / 3, (son - s) / 3);       // şeridin başında ve sonunda söner
+        koy([e[0] * u, e[1] * u, e[2] * u], [-e[1] * .12, e[0] * .12, 0], [0, 0, .01], c, rk, 3);
+      });
+    });
   }
   // damla: hız yönünde uçları sönen ince çizgi; tane: kameraya dönük yumuşak kenarlı yuvarlak. Uzaktakiler bir pikselden
   // inceye düşmesin diye genişler, o oranda saydamlaşır. Gece ışığı kare()'de (yağış ışığı + lambalar).
@@ -441,7 +475,7 @@
     var n = Math.round(taneler.length * HAVA.k);
     if (!n) return;
     var m = V.kamera.matris, sg = [m[0], m[1], m[2]], ys = [m[4], m[5], m[6]], ar = [m[8], m[9], m[10]], K = KON;
-    var pw = 2 * K.tx / tuval.width, w = HAVA.ruzgar, t = zaman;
+    var pw = 2 * K.tx / tuval.width, w = [HAVA.ruzgar[0] * HAVA.esinti, HAVA.ruzgar[1] * HAVA.esinti], t = zaman;
     var h = [w[0] * .6, w[1] * .6, -8.5], hl = Math.hypot(h[0], h[1], h[2]);
     h = [h[0] / hl, h[1] / hl, h[2] / hl];
     var e = [h[1] * ar[2] - h[2] * ar[1], h[2] * ar[0] - h[0] * ar[2], h[0] * ar[1] - h[1] * ar[0]], el = Math.hypot(e[0], e[1], e[2]) || 1;
@@ -575,14 +609,14 @@
   // işler, saydam gökyüzü olduğu gibi kalır; aynısı canlılara gölgelendiricide uygulanır. En yoğun yağıştaki değerler:
   var SUZGEC = { yagmur: [.86, .7, .9], sulu: [.9, .7, .88], kar: [.92, .65, .85] };
   // gündüz görsellerine kapalı hava süzgeci, gece görsellerine şimşeğin aydınlığı; karlı görseller ilk karda eklenir
-  var KATMAN = { gunduz: [kap.querySelector('.manzara--gunduz')], gece: [kap.querySelector('.manzara--gece')] }, SON = {}, karlar = null, parilti;
+  var KATMAN = { gunduz: [kap.querySelector('.manzara--gunduz')], gece: [kap.querySelector('.manzara--gece')] }, SON = {}, karlar = null, islaklar = null, parilti;
   function suz(k, f) { if (SON[k] !== f) { SON[k] = f; KATMAN[k].forEach(function (g) { if (g) g.style.filter = f; }); } }
-  function karKur() {
-    karlar = ['gunduz', 'gece'].map(function (k) {
+  function katmanKur(tur, once) {                   // karlı ya da ıslak görseller: ilk gerektiğinde iner (ıslak, karın altında)
+    return ['gunduz', 'gece'].map(function (k) {
       var g = document.createElement('img');
       g.className = 'manzara manzara--' + k + ' manzara--kar'; g.alt = ''; g.decoding = 'async'; g.loading = 'lazy';   // öbür temanınki gizliyken inmez
-      g.src = KOK + 'img/manzara-kar-' + k + '.webp';
-      kap.insertBefore(g, tuval); KATMAN[k].push(g); SON[k] = null;
+      g.src = KOK + 'img/manzara-' + tur + '-' + k + '.webp';
+      kap.insertBefore(g, once || tuval); KATMAN[k].push(g); SON[k] = null;
       return g;
     });
   }
@@ -592,7 +626,8 @@
     var gizle = !(HAVA.gercek && HAVA.tur && HAVA.k > 0);
     if (kredi && kredi.hidden !== gizle) kredi.hidden = gizle;       // atıf, MET'ten gelen yağış çizildiği sürece
     var f = HAVA.tur && !gece ? SUZGEC[HAVA.tur] : [1, 1, 1], hs = f.map(function (x) { return +(1 + (x - 1) * HAVA.k).toFixed(3); });
-    if (HAVA.ortu > 0 && !karlar) karKur();          // süzgeçten önce: yeni görseller aynı karede süzülsün
+    if (HAVA.ortu > 0 && !karlar) karlar = katmanKur('kar');          // süzgeçten önce: yeni görseller aynı karede süzülsün
+    if (HAVA.islak > 0 && !islaklar) islaklar = katmanKur('islak', karlar && karlar[0]);
     suz('gunduz', hs.join() === '1,1,1' ? '' : 'saturate(' + hs[1] + ') contrast(' + hs[2] + ') brightness(' + hs[0] + ')');
     if (gece) hs[0] = +(1 + .6 * sim).toFixed(3);
     suz('gece', hs[0] === 1 || !gece ? '' : 'brightness(' + hs[0] + ')');
@@ -600,6 +635,8 @@
     if (parilti.style.opacity !== po) parilti.style.opacity = po;
     var ko = String(+HAVA.ortu.toFixed(3));
     if (karlar && karlar[0].style.opacity !== ko) karlar.forEach(function (g) { g.style.opacity = ko; });
+    var io = String(+HAVA.islak.toFixed(3));
+    if (islaklar && islaklar[0].style.opacity !== io) islaklar.forEach(function (g) { g.style.opacity = io; });
     gl.viewport(0, 0, tuval.width, tuval.height);
     gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clearStencil(0);
     gl.depthMask(true); gl.colorMask(true, true, true, true);
