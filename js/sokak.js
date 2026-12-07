@@ -4,7 +4,7 @@
    tamponuna (img/manzara-derinlik.webp) yazılır: ağacın, direğin, duvarın, park etmiş arabanın arkasında kalan parçalar örtülür.
    img/manzara-sokak.json: kamera, güneş, lambalar, yürüyüş rotaları, şeritler, sabit sahnenin rotaya düşen gölgesi.
    Işık katsayıları Blender'da beyaz küplerle ölçüldü (gündüz, gece, tek lamba); sahnenin ışığı değişirse yeniden ölçülmeli.
-   Ankara'da o saat yağmur, sulu kar ya da kar varsa (MET Norway, CC BY 4.0) sokağa da yağar; ?hava=heavysnow gibi MET
+   Ankara'da o saat yağmur, sulu kar ya da kar varsa (MET Norway, CC BY 4.0; veri js/hava.js'ten, maketle ortak) sokağa da yağar; ?hava=heavysnow gibi MET
    sembol koduyla (isteğe bağlı &ruzgar=hız,yön) denenir. Kar yağarken sabit sahnenin karlı görseli (aynı Blender sahnesi,
    `kar` ile) yavaşça biner; gece gök gürültülü havada (?hava=heavyrainandthunder) şimşek çakar.
    Hareket azaltma açıksa tek kare çizilir, akmaz. WebGL2 yoksa yalnız görsel kalır. */
@@ -185,11 +185,9 @@
   }
 
   // --- yağış: Ankara'nın o saatteki havası. Damlalar ve taneler kameranın görüş konisinde düşer, rüzgârla kayar ---
-  // MET Norway: ticari kullanım serbest, tarayıcıdan özel başlıksız düz GET, en çok 4 ondalık; yanıt 3 saat saklanır
-  // (Ankara tahmini 6 saatte bir yenilenir), saatlik dizi o saatin sembolünü verir. Atıf footer'da yağış varken görünür.
-  var HAVA_URL = 'https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=39.9334&lon=32.8597', SAKLA = 108e5;
+  // Veri js/hava.js'ten (MET Norway, saatlik sembol ve rüzgâr); atıf footer'da yağış varken görünür.
   // tur ve siddet o an yağan (k ile yükselir, söner); istek MET'in istediği. Tür değişince önce eskisi diner, sonra yenisi başlar.
-  var HAVA = { tur: '', siddet: 0, k: 0, gercek: false, kel: 1, ortu: 0, ruzgar: [0, 0], istek: ['', 0, false, false] }, taneler = [], KON, havaIstek = -6e4, havaKayit = null;
+  var HAVA = { tur: '', siddet: 0, k: 0, gercek: false, kel: 1, ortu: 0, ruzgar: [0, 0], istek: ['', 0, false, false] }, taneler = [], KON;
   var kredi = document.querySelector('.alt__hava');
   function koni() {                                  // kamera yeri, yatay ileri ve sağ, eğim, yatay ve dikey açı
     var m = V.kamera.matris, f = [-m[8], -m[9], -m[10]], h = Math.hypot(f[0], f[1]);
@@ -254,35 +252,10 @@
     function p(t0, a) { var s = t - t0; return s < 0 ? 0 : a * Math.min(1, s / .03) * Math.exp(-s / .1); }
     return t > 1.2 ? 0 : Math.min(1, p(0, .6) + p(.17, 1));
   }
-  function saatlik(s) {                              // [zaman, sembol, rüzgâr hızı, yönü] dizisinden şu anki saat
-    var simdi = Date.now();
-    return Array.isArray(s) ? s.filter(function (x) { return Array.isArray(x) && x[0] <= simdi && simdi < x[0] + 36e5; })[0] : null;
+  function havaSec() {                               // js/hava.js çözer (veri bir kez çekilir); o yoksa ya da henüz gelmediyse açık hava
+    var d = window.havaDurumu;
+    havaKoy(d ? d.sembol : '', d && d.hiz, d && d.yon, d ? d.gercek : true);
   }
-  function taze(k) { var y = Date.now() - k.t; return y >= 0 && y < SAKLA; }   // gelecek tarihli ya da bozuk zaman: eski
-  function havaSec() {                               // açılışta ve dakikada bir (duvar saatiyle, hareket azaltmada da)
-    var o = /[?&]hava=([a-z]+)/.exec(location.search), r = /[?&]ruzgar=([\d.]+),([\d.]+)/.exec(location.search) || [];
-    if (o) return havaKoy(o[1], r[1], r[2], false);
-    try {                                           // depodaki kayıt (öbür sekme yazmış olabilir) yalnız bellektekinden yeniyse
-      var d = JSON.parse(localStorage.getItem('ao-hava'));
-      if (d && typeof d.t === 'number' && d.t <= Date.now() && Array.isArray(d.s) && (!havaKayit || d.t > havaKayit.t)) havaKayit = d;
-    } catch (h) {}
-    var k = havaKayit, s = k && saatlik(k.s);
-    havaKoy(s ? String(s[1]) : '', s && s[2], s && s[3], true);   // eskimiş kayıt da bu saati kapsıyorsa onunla sürer
-    if ((k && taze(k)) || Date.now() - havaIstek < 6e4) return;   // kayıt 3 saat taze; istek 30 sn'de düşer, dakikada en çok bir
-    havaIstek = Date.now();
-    fetch(HAVA_URL, window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(3e4) } : {}).then(function (y) { if (!y.ok) throw new Error('MET ' + y.status); return y.json(); }).then(function (d) {
-      var s = d.properties.timeseries.slice(0, 14).map(function (x) {
-        var n = x.data.next_1_hours, i = x.data.instant.details;
-        return [Date.parse(x.time), n ? n.summary.symbol_code : '', i.wind_speed, i.wind_from_direction];
-      });
-      kaydet({ t: Date.now(), s: s });
-      havaSec();
-    }).catch(function (h) {                         // olmadıysa eldeki diziyle sürer, 30 dakika sonra yeniden denenir
-      console.warn('hava:', h);
-      kaydet({ t: Date.now() - SAKLA + 18e5, s: havaKayit && havaKayit.s || [] });
-    });
-  }
-  function kaydet(k) { havaKayit = k; try { localStorage.setItem('ao-hava', JSON.stringify(k)); } catch (h) {} }
 
   function kur(veri) {
     V = veri;
@@ -687,7 +660,7 @@
     ]).then(function (s) {
       kur(s[0]);
       if (!glKur(resim)) return;
-      havaSec(); setInterval(havaSec, 6e4);
+      havaSec(); document.addEventListener('hava', havaSec);
       guncelle(0); kare();
       requestAnimationFrame(function () { tuval.classList.add('hazir'); });
       new MutationObserver(function () { if (azalt || !gorunur) kare(); }).observe(kok, { attributes: true, attributeFilter: ['data-tema'] });

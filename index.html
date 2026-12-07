@@ -990,12 +990,14 @@ new MutationObserver(function () {
     olc();
   }
   /* hız: 3B sahne kodu (554 KB) sayfa yüklendikten sonra iner; telefonda maket yok, ekran genişlerse (yan çevirme) o zaman iner */
-  function sahneYukle() { if (tel.matches) { if (tel.addEventListener) tel.addEventListener('change', sahneYukle, { once: true }); return; } var sc = document.createElement('script'); sc.src = 'js/sahne.min.js?v=20261208f'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
+  function sahneYukle() { if (tel.matches) { if (tel.addEventListener) tel.addEventListener('change', sahneYukle, { once: true }); return; } var sc = document.createElement('script'); sc.src = 'js/sahne.min.js?v=20261208g'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
   if (document.readyState === 'complete') sahneYukle(); else window.addEventListener('load', sahneYukle);
   olc();
   if (inis) { kok.offsetHeight; kok.classList.remove('anlik'); }   // değişiklikler geçişsiz işlendi, geçişler geri açılır
 })();
 </script>
+<!-- Ankara'nın o saatteki havası (MET Norway): maket ve footer sokağı ortak kullanır, veri bir kez iner -->
+<script src="js/hava.js" defer></script>
 <i id="betik-bitti" hidden></i>   <!-- adreste bölüm varken ilk çizim buraya dek bekler (head'deki rel=expect) -->
 <!-- footer sokağı canlı: arabalar ve yayalar. Betik sayfa yüklendikten ya da footer yaklaştıktan sonra iner, açılış afişiyle bant paylaşmaz (footer yaklaşınca veri iner) -->
 <script>(function () { var s, io, m = document.querySelector('.alt__manzara'); function yukle() { if (s) return; if (io) io.disconnect(); s = document.createElement('script'); s.src = 'js/sokak.js'; document.body.appendChild(s); } if (m && 'IntersectionObserver' in window) { io = new IntersectionObserver(function (g) { if (g[0].isIntersecting) yukle(); }, { rootMargin: '1200px 0px' }); io.observe(m); } addEventListener('load', yukle); })();</script>
