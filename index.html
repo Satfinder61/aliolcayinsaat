@@ -996,7 +996,7 @@ new MutationObserver(function () {
     olc();
   }
   /* hız: 3B sahne kodu (554 KB) sayfa yüklendikten sonra iner; telefonda maket yok, ekran genişlerse (yan çevirme) o zaman iner */
-  function sahneYukle() { if (tel.matches) { if (tel.addEventListener) tel.addEventListener('change', sahneYukle, { once: true }); return; } var sc = document.createElement('script'); sc.src = 'js/sahne.min.js?v=20261208w'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
+  function sahneYukle() { if (tel.matches) { if (tel.addEventListener) tel.addEventListener('change', sahneYukle, { once: true }); return; } var sc = document.createElement('script'); sc.src = 'js/sahne.min.js?v=20261208x'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
   if (document.readyState === 'complete') sahneYukle(); else window.addEventListener('load', sahneYukle);
   olc();
   if (inis) { kok.offsetHeight; kok.classList.remove('anlik'); }   // değişiklikler geçişsiz işlendi, geçişler geri açılır
@@ -1011,7 +1011,7 @@ new MutationObserver(function () {
   function yaz(d) { var y = String(d && d.sembol || ''), b = y.split('_')[0], t = /thunder/.test(y)?'gök gürültülü':/snow/.test(y)?(/light/.test(y)?'hafif karlı':/heavy/.test(y)?'yoğun karlı':'karlı'):/sleet/.test(y)?'karla karışık yağmurlu':/rain/.test(y)?(/light/.test(y)?'hafif yağmurlu':/heavy/.test(y)?'kuvvetli yağmurlu':'yağmurlu'):A[b]; if (!t) { k.hidden = true; return; }
     var c = d.sicaklik; m.textContent = 'Ankara şimdi: ' + (typeof c === 'number' ? String(Math.round(c)).replace('-', '−') + ' °C, ' : '') + t; k.querySelector('.alt__durum-ikon').innerHTML = IK(y); k.hidden = false; }
   document.addEventListener('hava', function (e) { yaz(e.detail); }); if (window.havaDurumu) yaz(window.havaDurumu); })();</script>
-<script src="js/hava.js?v=20261208s" defer></script>
+<script src="js/hava.js?v=20261208w" defer></script>
 <i id="betik-bitti" hidden></i>   <!-- adreste bölüm varken ilk çizim buraya dek bekler (head'deki rel=expect) -->
 <!-- footer sokağı canlı: arabalar ve yayalar. Betik sayfa yüklendikten ya da footer yaklaştıktan sonra iner, açılış afişiyle bant paylaşmaz (footer yaklaşınca veri iner) -->
 <script>(function () { var s, io, m = document.querySelector('.alt__manzara'); function yukle() { if (s) return; if (io) io.disconnect(); s = document.createElement('script'); s.src = 'js/sokak.js'; document.body.appendChild(s); } if (m && 'IntersectionObserver' in window) { io = new IntersectionObserver(function (g) { if (g[0].isIntersecting) yukle(); }, { rootMargin: '1200px 0px' }); io.observe(m); } addEventListener('load', yukle); })();</script>
