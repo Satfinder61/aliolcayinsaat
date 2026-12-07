@@ -987,13 +987,13 @@ new MutationObserver(function () {
   function sahneYok() { kok.classList.add('webgl-yok'); }
   function sahneKur() {
     if (!window.AOSahne) { sahneYok(); olc(); return; }
-    sahne = window.AOSahne.kur(document.getElementById('sahne'), { azalt: azalt, zarif: true, gunduz: tema === 'gunduz', kayip: sahneYok });
+    sahne = window.AOSahne.kur(document.getElementById('sahne'), { azalt: azalt, zarif: true, gunduz: tema === 'gunduz', kayip: sahneYok, yazi: document.querySelector('#surec .yigin') });
     if (!sahne) { sahneYok(); olc(); return; }
     setTimeout(function () { acildi = true; olc(); }, azalt ? 0 : 250);
     olc();
   }
   /* hız: 3B sahne kodu (554 KB) sayfa yüklendikten sonra iner; telefonda maket yok, ekran genişlerse (yan çevirme) o zaman iner */
-  function sahneYukle() { if (tel.matches) { if (tel.addEventListener) tel.addEventListener('change', sahneYukle, { once: true }); return; } var sc = document.createElement('script'); sc.src = '../js/sahne.min.js?v=20261208q'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
+  function sahneYukle() { if (tel.matches) { if (tel.addEventListener) tel.addEventListener('change', sahneYukle, { once: true }); return; } var sc = document.createElement('script'); sc.src = '../js/sahne.min.js?v=20261208r'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
   if (document.readyState === 'complete') sahneYukle(); else window.addEventListener('load', sahneYukle);
   olc();
   if (inis) { kok.offsetHeight; kok.classList.remove('anlik'); }   // değişiklikler geçişsiz işlendi, geçişler geri açılır
