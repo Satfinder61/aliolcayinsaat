@@ -990,7 +990,7 @@ new MutationObserver(function () {
     olc();
   }
   /* hız: 3B sahne kodu (554 KB) sayfa yüklendikten sonra iner; telefonda maket yok, ekran genişlerse (yan çevirme) o zaman iner */
-  function sahneYukle() { if (tel.matches) { if (tel.addEventListener) tel.addEventListener('change', sahneYukle, { once: true }); return; } var sc = document.createElement('script'); sc.src = 'js/sahne.min.js?v=20261208p'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
+  function sahneYukle() { if (tel.matches) { if (tel.addEventListener) tel.addEventListener('change', sahneYukle, { once: true }); return; } var sc = document.createElement('script'); sc.src = 'js/sahne.min.js?v=20261208q'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
   if (document.readyState === 'complete') sahneYukle(); else window.addEventListener('load', sahneYukle);
   olc();
   if (inis) { kok.offsetHeight; kok.classList.remove('anlik'); }   // değişiklikler geçişsiz işlendi, geçişler geri açılır
