@@ -1003,7 +1003,7 @@ new MutationObserver(function () {
   function katGoster(k, x, y, q) {
     if (!k) { kart.classList.remove('acik'); return; }
     var d = KATLAR[k];
-    document.getElementById('kat-kart-ad').textContent = k === 5 ? '4. kat + çatı' : (k - 1) + '. kat'   // katlar 0–4 diye numaralanır;
+    document.getElementById('kat-kart-ad').textContent = k === 5 ? '4. kat + çatı' : (k === 1 ? 'Zemin kat' : (k - 1) + '. kat')   // katlar 0–4 diye numaralanır;
     document.getElementById('kat-kart-tip').textContent = d[0];
     document.getElementById('kat-kart-m2').textContent = 'Net ' + d[1] + ' m² · Brüt ' + d[2] + ' m²';
     var w = kart.offsetWidth || 180, h = kart.offsetHeight || 110;
