@@ -411,8 +411,11 @@ p { max-width: 34em; }
   .bolum--sahne { min-height: 0; display: block; }
 }
 @media (max-width: 560px) { .sira .dugme, .yigin > .dugme { width: 100%; justify-content: space-between; } .ust__logo .etiket { display: none; } }
-.kat-kart { position: fixed; z-index: 40; min-width: 168px; padding: 14px 16px 15px; border-radius: var(--kose); background: var(--kagit); color: var(--murekkep); border: 1px solid var(--cizgi); box-shadow: 0 18px 40px -18px var(--golge); font-family: var(--font-govde); opacity: 0; transform: translateY(6px) scale(.96); transform-origin: 0 50%; pointer-events: none; visibility: hidden; transition: opacity .2s ease-in, transform .2s ease-in, visibility 0s .2s; }
+.kat-kart { position: fixed; z-index: 40; min-width: 200px; padding: 14px 16px 15px; border-radius: var(--kose); background: var(--kagit); color: var(--murekkep); border: 1px solid var(--cizgi); box-shadow: 0 18px 40px -18px var(--golge); font-family: var(--font-govde); opacity: 0; transform: translateX(-14px); transform-origin: 100% 50%; pointer-events: none; visibility: hidden; transition: opacity .2s ease-in, transform .2s ease-in, visibility 0s .2s; }
 .kat-kart.acik { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition: opacity .28s var(--egri), transform .32s var(--egri); }
+.kat-kart::after { content: ""; position: absolute; top: 50%; left: 100%; width: 28px; border-top: 2px dotted #c89442; }
+.kat-kart--sag { transform: translateX(14px); }
+.kat-kart--sag::after { left: auto; right: 100%; }
 .kat-kart__ust { display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 500 11px/1 var(--font-etiket); letter-spacing: .12em; text-transform: uppercase; color: var(--murekkep-2); }
 .kat-kart__kapat { border: 0; background: none; color: inherit; font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 4px; margin: -4px -6px -4px 0; border-radius: 4px; }
 .kat-kart__kapat:focus-visible { outline: 2px solid var(--vurgu); }
@@ -995,18 +998,20 @@ new MutationObserver(function () {
   window.addEventListener('resize', function () { if (sahne) sahne.boyutla(); iste(); });
   window.addEventListener('pointermove', function (e) { if (sahne && e.pointerType !== 'touch') sahne.isaret(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2, false); }, { passive: true });
 
-  /* ponytail: m² değerleri tahmini (brüt); gerçek değerler gelince yalnız bu tablo değişir */
-  var KATLAR = { 1: ['2+1', 95], 2: ['3+1', 140], 3: ['3+1', 140], 4: ['3+1', 140], 5: ['4+1 dubleks', 220] };
+  var KATLAR = { 1: ['2+1', 70, 85], 2: ['3+1', 90, 105], 3: ['3+1', 90, 105], 4: ['3+1', 90, 105], 5: ['4+1 dubleks', 120, 135] };   // [tip, net m², brüt m²]
   var kart = document.getElementById('kat-kart');
-  function katGoster(k, x, y) {
+  function katGoster(k, x, y, q) {
     if (!k) { kart.classList.remove('acik'); return; }
     var d = KATLAR[k];
-    document.getElementById('kat-kart-ad').textContent = k === 5 ? '5. kat + çatı' : k + '. kat';
+    document.getElementById('kat-kart-ad').textContent = k === 5 ? '4. kat + çatı' : (k - 1) + '. kat'   // katlar 0–4 diye numaralanır;
     document.getElementById('kat-kart-tip').textContent = d[0];
-    document.getElementById('kat-kart-m2').textContent = 'yaklaşık ' + d[1] + ' m²';
+    document.getElementById('kat-kart-m2').textContent = 'Net ' + d[1] + ' m² · Brüt ' + d[2] + ' m²';
     var w = kart.offsetWidth || 180, h = kart.offsetHeight || 110;
-    kart.style.left = Math.max(12, Math.min(x + 22, innerWidth - w - 12)) + 'px';
-    kart.style.top = Math.max(12, Math.min(y - h / 2, innerHeight - h - 12)) + 'px';
+    /* kart katın yanında açılır: solda yer varsa sola, yoksa sağa; noktalı çizgi kata uzanır */
+    var sol = q ? q.l - w - 28 >= 12 : true, cy = q ? (q.t + q.b) / 2 : y;
+    kart.classList.toggle('kat-kart--sag', !sol);
+    kart.style.left = (q ? (sol ? q.l - w - 28 : Math.min(q.r + 28, innerWidth - w - 12)) : Math.max(12, x - w - 28)) + 'px';
+    kart.style.top = Math.max(12, Math.min(cy - h / 2, innerHeight - h - 12)) + 'px';
     kart.classList.remove('acik'); void kart.offsetWidth; kart.classList.add('acik');
   }
   function katKapat() { if (kart.classList.contains('acik')) { kart.classList.remove('acik'); if (sahne && sahne.sec) sahne.sec(null); } }
@@ -1022,7 +1027,7 @@ new MutationObserver(function () {
     olc();
   }
   /* hız: 3B sahne kodu (554 KB) sayfa yüklendikten sonra iner; telefonda maket yok, ekran genişlerse (yan çevirme) o zaman iner */
-  function sahneYukle() { if (tel.matches) { if (tel.addEventListener) tel.addEventListener('change', sahneYukle, { once: true }); return; } var sc = document.createElement('script'); sc.src = 'js/sahne.min.js?v=20261208za'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
+  function sahneYukle() { if (tel.matches) { if (tel.addEventListener) tel.addEventListener('change', sahneYukle, { once: true }); return; } var sc = document.createElement('script'); sc.src = 'js/sahne.min.js?v=20261208zb'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
   if (document.readyState === 'complete') sahneYukle(); else window.addEventListener('load', sahneYukle);
   olc();
   if (inis) { kok.offsetHeight; kok.classList.remove('anlik'); }   // değişiklikler geçişsiz işlendi, geçişler geri açılır
