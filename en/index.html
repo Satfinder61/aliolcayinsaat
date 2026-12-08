@@ -710,6 +710,8 @@ p { max-width: 34em; }
   </div>
 </footer>
 
+<!-- maket ayarları (panel: Maket ayarları): kar/yagmur yağışı, canlilar (kuş, kelebek), araclar (geçen araç), pencere: alttan kat 1–5 (zemin kat…4. kat) için gece yanan [ön sol, ön sağ, yan/arka] -->
+<script type="application/json" id="maket-ayar">{"kar":true,"yagmur":true,"canlilar":true,"araclar":true,"pencere":[[1,0,0],[0,1,1],[1,0,0],[0,1,1],[1,1,0]]}</script>
 <!-- telefonda sabit çağrı: açılış geçilince belirir, başka WhatsApp çağrısı ya da alt bilgi görünürken gizlenir -->
 <div class="wa-cubuk" id="wa-cubuk" inert><a class="dugme" href="https://wa.link/i6fvfx" target="_blank" rel="noopener">Message on WhatsApp<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg></a></div>
 
@@ -1001,14 +1003,23 @@ new MutationObserver(function () {
   window.addEventListener('resize', function () { if (sahne) sahne.boyutla(); iste(); });
   window.addEventListener('pointermove', function (e) { if (sahne && e.pointerType !== 'touch') sahne.isaret(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2, false); }, { passive: true });
 
-  var KATLAR = { 1: ['2+1', 70, 85], 2: ['3+1', 90, 105], 3: ['3+1', 90, 105], 4: ['3+1', 90, 105], 5: ['4+1 duplex', 120, 135] };   // [tip, net m², brüt m²]
+  /* [label, title, detail]; 0 shop, 1–5 residential floors, strings are places on the model's ground */
+  var KATLAR = {
+    0: ['Shop', 'Spacious shop', 'Street front, shop windows'],
+    1: ['Ground floor', '2+1', 'Net 70 m² · Gross 85 m²'],
+    2: ['Floor 1', '3+1', 'Net 90 m² · Gross 105 m²'], 3: ['Floor 2', '3+1', 'Net 90 m² · Gross 105 m²'], 4: ['Floor 3', '3+1', 'Net 90 m² · Gross 105 m²'],
+    5: ['Floor 4 + roof', '4+1 duplex', 'Net 120 m² · Gross 135 m²'],
+    otopark: ['Basement', 'Covered parking', 'Ramp access'],
+    park: ['Shop front', 'Open parking', 'By the street'],
+    bahce: ['Side', 'Garden', 'Lawn and trees']
+  };
   var kart = document.getElementById('kat-kart');
   function katGoster(k, x, y, q) {
-    if (!k) { kart.classList.remove('acik'); return; }
     var d = KATLAR[k];
-    document.getElementById('kat-kart-ad').textContent = k === 5 ? 'Floor 4 + roof' : (k === 1 ? 'Ground floor' : 'Floor ' + (k - 1))   // katlar 0–4 diye numaralanır;
-    document.getElementById('kat-kart-tip').textContent = d[0];
-    document.getElementById('kat-kart-m2').textContent = 'Net ' + d[1] + ' m² · Gross ' + d[2] + ' m²';
+    if (!d) { kart.classList.remove('acik'); return; }
+    document.getElementById('kat-kart-ad').textContent = d[0];
+    document.getElementById('kat-kart-tip').textContent = d[1];
+    document.getElementById('kat-kart-m2').textContent = d[2];
     var w = kart.offsetWidth || 180, h = kart.offsetHeight || 110;
     /* kart katın yanında açılır: solda yer varsa sola, yoksa sağa; noktalı çizgi kata uzanır */
     var sol = q ? q.l - w - 28 >= 12 : true, cy = q ? (q.t + q.b) / 2 : y;
@@ -1030,7 +1041,7 @@ new MutationObserver(function () {
     olc();
   }
   /* hız: 3B sahne kodu (554 KB) sayfa yüklendikten sonra iner; telefonda maket yok, ekran genişlerse (yan çevirme) o zaman iner */
-  function sahneYukle() { if (tel.matches) { if (tel.addEventListener) tel.addEventListener('change', sahneYukle, { once: true }); return; } var sc = document.createElement('script'); sc.src = '../js/sahne.min.js?v=20261208zb'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
+  function sahneYukle() { if (tel.matches) { if (tel.addEventListener) tel.addEventListener('change', sahneYukle, { once: true }); return; } var sc = document.createElement('script'); sc.src = '../js/sahne.min.js?v=20261208zc'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
   if (document.readyState === 'complete') sahneYukle(); else window.addEventListener('load', sahneYukle);
   olc();
   if (inis) { kok.offsetHeight; kok.classList.remove('anlik'); }   // değişiklikler geçişsiz işlendi, geçişler geri açılır

@@ -134,6 +134,11 @@ p { max-width: 34em; }
 .ust.kaydi { background: color-mix(in srgb, var(--kagit) 88%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--cizgi); }
 .ust:not(.kaydi):not(.menu-acik) { --logo-o: #e6dccb; --murekkep: #f5f2ec; --murekkep-2: #dfe4ec; --cizgi: rgba(245, 242, 236, .4); --kagit: #0c1626; }
 .ust .ic { display: flex; align-items: center; gap: 28px; padding-top: 18px; padding-bottom: 18px; }
+/* duyuru bandı: panelden açılıp kapanır; kapalıyken hidden, yer kaplamaz. Başlığın içinde olduğundan sabit başlıkla birlikte durur. */
+.duyuru { background: var(--dugme); color: var(--dugme-yazi); }
+.duyuru__ic { display: block; max-width: none; padding: 8px clamp(20px, 5vw, 72px); font: 500 13px/20px var(--font-govde); letter-spacing: .02em; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+a.duyuru__ic { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a.duyuru__ic:hover, a.duyuru__ic:focus-visible { text-decoration-thickness: 2px; }
 .ust__logo { display: inline-flex; align-items: center; gap: 18px; text-decoration: none; }
 .logo { position: relative; display: block; flex: none; }
 .logo i { position: absolute; inset: 0; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; background: var(--murekkep); transition: background-color .5s var(--egri); }
@@ -434,6 +439,7 @@ p { max-width: 34em; }
 <div class="kat-kart" id="kat-kart" role="status" aria-live="polite"><div class="kat-kart__ust"><span id="kat-kart-ad"></span><button type="button" class="kat-kart__kapat" aria-label="Kapat">×</button></div><strong class="kat-kart__tip" id="kat-kart-tip"></strong><span class="kat-kart__m2" id="kat-kart-m2"></span></div>
 
 <header class="ust" id="ust">
+  <div class="duyuru" id="duyuru" hidden><p class="duyuru__ic"></p></div>   <!-- duyuru bandı: panelden yönetilir -->
   <div class="ic">
     <a class="ust__logo" href="#acilis" aria-label="Ali Olcay İnşaat, sayfa başı"><span class="logo logo--mono" aria-hidden="true"><i></i><i></i></span><span class="etiket" aria-hidden="true" lang="tr">Ali Olcay İnşaat</span></a>
     <nav aria-label="Bölümler" id="ust-menu">
@@ -707,6 +713,8 @@ p { max-width: 34em; }
   </div>
 </footer>
 
+<!-- maket ayarları (panel: Maket ayarları): kar/yagmur yağışı, canlilar (kuş, kelebek), araclar (geçen araç), pencere: alttan kat 1–5 (zemin kat…4. kat) için gece yanan [ön sol, ön sağ, yan/arka] -->
+<script type="application/json" id="maket-ayar">{"kar":true,"yagmur":true,"canlilar":true,"araclar":true,"pencere":[[1,0,0],[0,1,1],[1,0,0],[0,1,1],[1,1,0]]}</script>
 <!-- telefonda sabit çağrı: açılış geçilince belirir, başka WhatsApp çağrısı ya da alt bilgi görünürken gizlenir -->
 <div class="wa-cubuk" id="wa-cubuk" inert><a class="dugme" href="https://wa.link/i6fvfx" target="_blank" rel="noopener">WhatsApp'tan yazın<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg></a></div>
 
@@ -895,6 +903,9 @@ new MutationObserver(function () {
     if (azalt) { while (video.firstChild) video.removeChild(video.firstChild); video.load(); } /* hareket azaltma: yalnızca bitmiş yapının karesi */
     else {
       var oynat = function () { var s = video.play(); if (s && s.catch) s.catch(function () {}); };
+      /* telefonda (iOS düşük güç modu vb.) kendiliğinden oynatma engellenirse ilk dokunuşta yeniden dene */
+      var dokun = function () { if (video.paused) oynat(); };
+      ['touchstart', 'pointerdown'].forEach(function (o) { addEventListener(o, dokun, { once: true, passive: true }); });
       /* hız: video sayfa yüklendikten sonra iner; o ana dek poster görünür */
       var izle = function () { if ('IntersectionObserver' in window) new IntersectionObserver(function (g) { if (g[0].isIntersecting) oynat(); else video.pause(); }, { threshold: 0.05 }).observe(video); else oynat(); };
       document.readyState === 'complete' ? izle() : window.addEventListener('load', izle);
@@ -998,14 +1009,23 @@ new MutationObserver(function () {
   window.addEventListener('resize', function () { if (sahne) sahne.boyutla(); iste(); });
   window.addEventListener('pointermove', function (e) { if (sahne && e.pointerType !== 'touch') sahne.isaret(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2, false); }, { passive: true });
 
-  var KATLAR = { 1: ['2+1', 70, 85], 2: ['3+1', 90, 105], 3: ['3+1', 90, 105], 4: ['3+1', 90, 105], 5: ['4+1 dubleks', 120, 135] };   // [tip, net m², brüt m²]
+  /* [üst yazı, başlık, alt yazı]; 0 dükkân, 1–5 konut katları (zemin, 1–4. kat), dizgiler maketin zeminindeki yerler */
+  var KATLAR = {
+    0: ['Dükkân', 'Geniş dükkân', 'Cadde cephesinde, vitrinli'],
+    1: ['Zemin kat', '2+1', 'Net 70 m² · Brüt 85 m²'],
+    2: ['1. kat', '3+1', 'Net 90 m² · Brüt 105 m²'], 3: ['2. kat', '3+1', 'Net 90 m² · Brüt 105 m²'], 4: ['3. kat', '3+1', 'Net 90 m² · Brüt 105 m²'],
+    5: ['4. kat + çatı', '4+1 dubleks', 'Net 120 m² · Brüt 135 m²'],
+    otopark: ['Bodrum', 'Kapalı otopark', 'Rampadan giriş'],
+    park: ['Dükkân önü', 'Açık park alanı', 'Cadde kenarında'],
+    bahce: ['Bina yanı', 'Bahçe', 'Yeşil alan ve ağaçlar']
+  };
   var kart = document.getElementById('kat-kart');
   function katGoster(k, x, y, q) {
-    if (!k) { kart.classList.remove('acik'); return; }
     var d = KATLAR[k];
-    document.getElementById('kat-kart-ad').textContent = k === 5 ? '4. kat + çatı' : (k === 1 ? 'Zemin kat' : (k - 1) + '. kat')   // katlar 0–4 diye numaralanır;
-    document.getElementById('kat-kart-tip').textContent = d[0];
-    document.getElementById('kat-kart-m2').textContent = 'Net ' + d[1] + ' m² · Brüt ' + d[2] + ' m²';
+    if (!d) { kart.classList.remove('acik'); return; }
+    document.getElementById('kat-kart-ad').textContent = d[0];
+    document.getElementById('kat-kart-tip').textContent = d[1];
+    document.getElementById('kat-kart-m2').textContent = d[2];
     var w = kart.offsetWidth || 180, h = kart.offsetHeight || 110;
     /* kart katın yanında açılır: solda yer varsa sola, yoksa sağa; noktalı çizgi kata uzanır */
     var sol = q ? q.l - w - 28 >= 12 : true, cy = q ? (q.t + q.b) / 2 : y;
@@ -1027,7 +1047,7 @@ new MutationObserver(function () {
     olc();
   }
   /* hız: 3B sahne kodu (554 KB) sayfa yüklendikten sonra iner; telefonda maket yok, ekran genişlerse (yan çevirme) o zaman iner */
-  function sahneYukle() { if (tel.matches) { if (tel.addEventListener) tel.addEventListener('change', sahneYukle, { once: true }); return; } var sc = document.createElement('script'); sc.src = 'js/sahne.min.js?v=20261208zb'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
+  function sahneYukle() { if (tel.matches) { if (tel.addEventListener) tel.addEventListener('change', sahneYukle, { once: true }); return; } var sc = document.createElement('script'); sc.src = 'js/sahne.min.js?v=20261208zc'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
   if (document.readyState === 'complete') sahneYukle(); else window.addEventListener('load', sahneYukle);
   olc();
   if (inis) { kok.offsetHeight; kok.classList.remove('anlik'); }   // değişiklikler geçişsiz işlendi, geçişler geri açılır
