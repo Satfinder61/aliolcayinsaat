@@ -84,6 +84,7 @@ a { color: inherit; }
 :focus-visible { outline: 1px solid var(--vurgu); outline-offset: 4px; }
 [tabindex="-1"]:focus { outline: none; }   /* sayfa içi bağlantıyla odak alan bölüm çerçevelenmez */
 
+#sahne, .sahne-yer { --tel-s: min(46vh, 108vw); }
 #sahne { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
 .webgl-yok #sahne, .uzun-cerceve #sahne { display: none; }
 #sahne { transition: opacity .6s var(--egri); }
@@ -400,10 +401,16 @@ p { max-width: 34em; }
 
   #sorular .yigin { position: static; }   /* tek sütunda yapışkan giriş, altından kayan soruların üstüne biner */
 }
-@media (max-width: 560px) {   /* telefon: maket yok (sahne kodu da inmez); Süreç yalnız adımlarla durur */
+.sahne-yer { display: none; }
+@media (max-width: 560px) {   /* telefon: maket adımların üstünde yapışkan bir yerde durur; tuval o yerin üstüne konur (betik), opak zeminiyle
+     altından kayan adımları örter, yazıyla üst üste binmez. Dokunuş tuvale değil sayfaya gider (sahne pencereyi dinler). */
   #surec .yarim { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  #sahne { display: none; }
   .bolum--sahne { min-height: 0; display: block; }
+  .sahne-yer { display: block; justify-self: stretch; position: sticky; z-index: 1; top: 64px; height: var(--tel-s); margin: 0 calc(-1 * clamp(20px, 5vw, 72px)) 8px; background: var(--kagit); }   /* opak: altından kayan adımlar görünmez */
+  /* sahne dikey kipte maketi tuval boyunun %16–57'sine koyar (ortası %36,5): tuval 0,45 en-boyda, boyu yerin 1/,62'si; bandın ortası yerin ortasına oturur, yerin dışı kırpılır */
+  #sahne { --c: calc(var(--tel-s) / .62); top: calc(var(--tel-s) * -.089); left: calc(50vw - var(--c) * .225); right: auto; bottom: auto; width: calc(var(--c) * .45); height: var(--c);
+    clip-path: inset(calc(var(--tel-s) * .089) 0 calc(var(--tel-s) * .524) 0); z-index: 5; background: var(--kagit); pointer-events: none; }
+  .webgl-yok .sahne-yer { display: none; }
 }
 @media (max-width: 560px) { .sira .dugme, .yigin > .dugme { width: 100%; justify-content: space-between; } .ust__logo .etiket { display: none; } }
 @media (prefers-reduced-motion: reduce) {
@@ -588,6 +595,7 @@ p { max-width: 34em; }
       <p class="etiket">Süreç</p>
       <h2 class="baslik" id="b-surec">Kentsel dönüşüm, dört adımda.</h2>
       <p class="soluk">Her binanın süreci farklıdır. Genel sıra aşağıdaki gibidir; sizin yapınız için yol haritasını birlikte çıkarırız.</p>
+      <div class="sahne-yer" aria-hidden="true"></div>
       <ol class="adimlar" id="adimlar">
         <li class="adim etkin"><h3>Tespit</h3><p>Yapının riskli olup olmadığı, yetkili bir kuruluşun raporuyla belirlenir.</p></li>
         <li class="adim"><h3>Anlaşma</h3><p>Kat malikleriyle koşullar konuşulur, yeni yapının projesi netleştirilir.</p></li>
@@ -948,7 +956,7 @@ new MutationObserver(function () {
   var bolumler = ['acilis', 'hakkimizda', 'yeni-proje', 'surec', 'iletisim'].map(function (k) { return document.getElementById(k); });
   var adimlar = [].slice.call(document.querySelectorAll('#adimlar .adim')), surec = document.getElementById('surec');
   var bekleyen = false, acildi = false, ADIM = [.3, .5, .75, 1];
-  var tuval = document.getElementById('sahne'), icerik = surec.querySelector('.ic'), dar = matchMedia('(max-width: 980px)'), tel = matchMedia('(max-width: 560px)'), kay = 0;
+  var yer = surec.querySelector('.sahne-yer'), tuval = document.getElementById('sahne'), icerik = surec.querySelector('.ic'), dar = matchMedia('(max-width: 980px)'), tel = matchMedia('(max-width: 560px)'), kay = 0;
 
   function olc() {
     bekleyen = false;
@@ -963,6 +971,7 @@ new MutationObserver(function () {
        (dükkân önü, arabalar, ağaçlar) tam görünür. Telefonda maket yok, adım ekranın ortasındakini izler. */
     var r = surec.getBoundingClientRect(), boy = tel.matches ? r.height : Math.max(r.height * .5, r.height - yuks * .5);
     var s = Math.min(.999, Math.max(0, (yuks * .5 - r.top) / Math.max(1, boy))), etkin = Math.floor(s * adimlar.length);
+    if (tel.matches) { var yb = yer.getBoundingClientRect().bottom, sinir = yb + (yuks - yb) * .4; etkin = 0; adimlar.forEach(function (el, n) { if (el.getBoundingClientRect().top < sinir) etkin = n; }); }
     adimlar.forEach(function (el, n) { el.classList.toggle('etkin', n === etkin); });
     kok.classList.toggle('sahne-gizli', r.top > yuks || r.bottom < 0);
     /* tablette maket komşu bölümün altından kesik görünmez: yapışkan bir sütun gibi gelişte içeriğin üst kenarıyla iner, gidişte
@@ -973,6 +982,7 @@ new MutationObserver(function () {
       var t = tuval.getBoundingClientRect(), u = icerik.getBoundingClientRect(), taban = t.top - kay;
       k = Math.max(0, u.top - (taban + t.height * .16)) + Math.min(0, u.bottom - (taban + t.height * .57));
     }
+    if (sahne && tel.matches) k = yer.getBoundingClientRect().top;
     if (k !== kay) { kay = k; tuval.style.transform = k ? 'translateY(' + k + 'px)' : ''; }
     if (sahne) { sahne.ilerleme(acildi ? ADIM[etkin] : 0); sahne.bolum(f); if (sahne.gizli) sahne.gizli(r.top > yuks || r.bottom < 0); }   // gizliyken yalnız ilerleme değişirken ve ilk ölçüm karelerinde çizer (önbellekteki eski sahne.min.js'te yok)
   }
@@ -989,8 +999,8 @@ new MutationObserver(function () {
     setTimeout(function () { acildi = true; olc(); }, azalt ? 0 : 250);
     olc();
   }
-  /* hız: 3B sahne kodu (554 KB) sayfa yüklendikten sonra iner; telefonda maket yok, ekran genişlerse (yan çevirme) o zaman iner */
-  function sahneYukle() { if (tel.matches) { if (tel.addEventListener) tel.addEventListener('change', sahneYukle, { once: true }); return; } var sc = document.createElement('script'); sc.src = 'js/sahne.min.js?v=20261208q'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
+  /* hız: 3B sahne kodu (554 KB) sayfa yüklendikten sonra iner (telefonda da) */
+  function sahneYukle() { var sc = document.createElement('script'); sc.src = 'js/sahne.min.js?v=20261208r'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
   if (document.readyState === 'complete') sahneYukle(); else window.addEventListener('load', sahneYukle);
   olc();
   if (inis) { kok.offsetHeight; kok.classList.remove('anlik'); }   // değişiklikler geçişsiz işlendi, geçişler geri açılır
