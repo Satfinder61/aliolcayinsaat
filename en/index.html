@@ -136,6 +136,11 @@ p { max-width: 34em; }
 .ust.kaydi { background: color-mix(in srgb, var(--kagit) 88%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--cizgi); }
 .ust:not(.kaydi):not(.menu-acik) { --logo-o: #e6dccb; --murekkep: #f5f2ec; --murekkep-2: #dfe4ec; --cizgi: rgba(245, 242, 236, .4); --kagit: #0c1626; }
 .ust .ic { display: flex; align-items: center; gap: 28px; padding-top: 18px; padding-bottom: 18px; }
+/* duyuru bandı: panelden açılıp kapanır; kapalıyken hidden, yer kaplamaz. Başlığın içinde olduğundan sabit başlıkla birlikte durur. */
+.duyuru { background: var(--dugme); color: var(--dugme-yazi); }
+.duyuru__ic { display: block; max-width: none; padding: 8px clamp(20px, 5vw, 72px); font: 500 13px/20px var(--font-govde); letter-spacing: .02em; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+a.duyuru__ic { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a.duyuru__ic:hover, a.duyuru__ic:focus-visible { text-decoration-thickness: 2px; }
 .ust__logo { display: inline-flex; align-items: center; gap: 18px; text-decoration: none; }
 .logo { position: relative; display: block; flex: none; }
 .logo i { position: absolute; inset: 0; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; background: var(--murekkep); transition: background-color .5s var(--egri); }
@@ -437,6 +442,7 @@ p { max-width: 34em; }
 <div class="kat-kart" id="kat-kart" role="status" aria-live="polite"><div class="kat-kart__ust"><span id="kat-kart-ad"></span><button type="button" class="kat-kart__kapat" aria-label="Close">×</button></div><strong class="kat-kart__tip" id="kat-kart-tip"></strong><span class="kat-kart__m2" id="kat-kart-m2"></span></div>
 
 <header class="ust" id="ust">
+  <div class="duyuru" id="duyuru" hidden><p class="duyuru__ic"></p></div>   <!-- duyuru bandı: panelden yönetilir -->
   <div class="ic">
     <a class="ust__logo" href="#acilis" aria-label="Ali Olcay İnşaat, top of page"><span class="logo logo--mono" aria-hidden="true"><i></i><i></i></span><span class="etiket" aria-hidden="true" lang="tr">Ali Olcay İnşaat</span></a>
     <nav aria-label="Sections" id="ust-menu">
@@ -698,7 +704,7 @@ p { max-width: 34em; }
   </div>
   <div class="ic alt__son">
     <span>© 2026 Ali Olcay İnşaat · Ankara</span>
-    <p class="alt__durum" aria-live="polite" hidden><svg class="alt__durum-ikon" viewBox="0 0 24 24" aria-hidden="true"></svg><span class="alt__durum-metin"></span> · <a href="https://www.met.no/en" target="_blank" rel="noopener">MET&nbsp;Norway</a></p>
+    <p class="alt__durum" aria-live="polite" hidden><svg class="alt__durum-ikon" viewBox="0 0 24 24" aria-hidden="true"></svg><span class="alt__durum-metin"></span> · <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a></p>
     <a class="alt__cagri" href="https://wa.link/i6fvfx" target="_blank" rel="noopener">Message on WhatsApp<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg></a>
   </div>
   <!-- manzara: Blender sahnesi (araclar/blender/sokak.py): Ali Olcay binası ve sokağı; gündüz ve gece için ayrı görsel.
@@ -796,9 +802,9 @@ p { max-width: 34em; }
   /* form: sunucu yok; mesajı WhatsApp'ta hazır açar */
   document.getElementById('form').addEventListener('submit', function (e) {
     e.preventDefault();
-    var f = e.target, metin = t('Merhaba, ben ') + f.ad.value.trim() + (f.tel.value.trim() ? ' (' + f.tel.value.trim() + ')' : '') + '.\n' + f.mesaj.value.trim();
+    var f = e.target, metin = t('Hello, this is ') + f.ad.value.trim() + (f.tel.value.trim() ? ' (' + f.tel.value.trim() + ')' : '') + '.\n' + f.mesaj.value.trim();
     window.open('https://wa.me/905462915655?text=' + encodeURIComponent(metin), '_blank', 'noopener');
-    yaziDegis(f.querySelector('.dugme__yazi'), t('WhatsApp açılıyor'), 2400);
+    yaziDegis(f.querySelector('.dugme__yazi'), t('Opening WhatsApp'), 2400);
   });
   /* düğme yazısını çıkar, değiştir, alttan sok; süre sonunda eskisine döner */
   function yaziDegis(el, yeni, kalis) {
@@ -881,7 +887,7 @@ new MutationObserver(function () {
     var ustM = document.getElementById('ust'), dugme = ustM.querySelector('.menu-dugme'), yazi = dugme.querySelector('span'), linkler = ustM.querySelectorAll('nav > a');
     function menu(ac) {
       ustM.classList.toggle('menu-acik', ac); dugme.setAttribute('aria-expanded', ac ? 'true' : 'false');
-      yazi.textContent = t(ac ? 'Kapat' : 'Menü'); kok.style.overflow = ac ? 'hidden' : '';
+      yazi.textContent = t(ac ? 'Close' : 'Menu'); kok.style.overflow = ac ? 'hidden' : '';
       if (ac) {
         var b = ortadaki();   // ekranda olunan bölüm menüde işaretlenir
         [].forEach.call(linkler, function (a) { if (b && a.hash === '#' + b.id) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
@@ -1006,7 +1012,7 @@ new MutationObserver(function () {
   window.addEventListener('resize', function () { if (sahne) sahne.boyutla(); iste(); });
   window.addEventListener('pointermove', function (e) { if (sahne && e.pointerType !== 'touch') sahne.isaret(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2, false); }, { passive: true });
 
-  /* [label, title, detail]; 0 shop, 1–5 residential floors, strings are places on the model's ground */
+  /* [üst yazı, başlık, alt yazı]; 0 dükkân, 1–5 konut katları (zemin, 1–4. kat), dizgiler maketin zeminindeki yerler */
   var KATLAR = {
     0: ['Shop', 'Spacious shop', 'Street front, shop windows'],
     1: ['Ground floor', '2+1', 'Net 70 m² · Gross 85 m²'],
