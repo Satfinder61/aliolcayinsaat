@@ -906,9 +906,9 @@ new MutationObserver(function () {
       /* telefonda (iOS düşük güç modu vb.) kendiliğinden oynatma engellenirse ilk dokunuşta yeniden dene */
       var dokun = function () { if (video.paused) oynat(); };
       ['touchstart', 'pointerdown'].forEach(function (o) { addEventListener(o, dokun, { once: true, passive: true }); });
-      /* hız: video sayfa yüklendikten sonra iner; o ana dek poster görünür */
-      var izle = function () { if ('IntersectionObserver' in window) new IntersectionObserver(function (g) { if (g[0].isIntersecting) oynat(); else video.pause(); }, { threshold: 0.05 }).observe(video); else oynat(); };
-      document.readyState === 'complete' ? izle() : window.addEventListener('load', izle);
+      /* video sayfa açılır açılmaz başlar (telefonda da); oynatma engellenirse poster kalır, dokunuş yedektir */
+      video.autoplay = true; video.preload = 'auto';
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (g) { if (g[0].isIntersecting) oynat(); else video.pause(); }, { threshold: 0.05 }).observe(video); else oynat();
     }
   }
 
