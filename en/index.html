@@ -284,10 +284,10 @@ a.duyuru__ic:hover, a.duyuru__ic:focus-visible { text-decoration-thickness: 2px;
 .insta__bas { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 40px; margin-bottom: 48px; }
 .insta__bas .baslik { font-size: clamp(36px, 4.4vw, 64px); line-height: 1.05; }
 .insta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
-.insta .instagram-media { min-width: 0 !important; width: 100% !important; max-width: none !important; margin: 0 !important; border: 1px solid var(--cizgi) !important; border-radius: var(--kose) !important; overflow: hidden !important; box-shadow: none !important; }
+.insta .instagram-media, .insta .ig-yedek { min-width: 0 !important; width: 100% !important; max-width: none !important; margin: 0 !important; border: 1px solid var(--cizgi) !important; border-radius: var(--kose) !important; overflow: hidden !important; box-shadow: none !important; }
 /* kartlar en uzun kartın boyunda; kısa kartın altı beyaz kalır (içerik Instagram'ın, uzatılamaz) */
 .insta iframe.instagram-media { min-height: var(--insta-h, 0) !important; background: #fff !important; }
-.insta blockquote.instagram-media { display: grid; place-items: center; min-height: 420px; padding: 24px; background: var(--kagit); }
+.insta blockquote.instagram-media, .insta .ig-yedek { display: grid; place-items: center; min-height: 420px; padding: 24px; background: var(--kagit); }
 /* önce/sonra: iki portre fotoğraf yan yana, telefonda da yan yana kalır (karşılaştırma için) */
 .oncesonra { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 3vw, 40px); margin-top: clamp(32px, 5vw, 56px); }
 .oncesonra figure { margin: 0; display: grid; gap: 14px; }
@@ -863,7 +863,12 @@ a.duyuru__ic:hover, a.duyuru__ic:focus-visible { text-decoration-thickness: 2px;
     var b = document.getElementById('insta'); if (!b || !('IntersectionObserver' in window)) return;
     var io = new IntersectionObserver(function (g) {
       if (!g[0].isIntersecting) return; io.disconnect();
-      var sc = document.createElement('script'); sc.async = true; sc.src = 'https://www.instagram.com/embed.js'; document.body.appendChild(sc);
+      var yedek = b.innerHTML, sc = document.createElement('script'); sc.async = true; sc.src = 'https://www.instagram.com/embed.js'; document.body.appendChild(sc);
+      /* tarayıcı Instagram içeriğini engellerse çerçeveler 2px boş kalır; 10 sn'de boy gelmezse gönderi bağlantıları kart olarak geri konur */
+      setTimeout(function () {
+        if ([].some.call(b.querySelectorAll('iframe'), function (f) { return +f.getAttribute('height') > 100; })) return;
+        b.innerHTML = yedek; [].forEach.call(b.querySelectorAll('blockquote'), function (q) { q.className = 'ig-yedek'; });
+      }, 10000);
       /* Instagram her kartın boyunu kendisi verir; en uzununu ortak en az boy yapar */
 new MutationObserver(function () {
         var en = 0; [].forEach.call(b.querySelectorAll('iframe'), function (f) { f.classList.remove('iskelet'); en = Math.max(en, +f.getAttribute('height') || 0); });
