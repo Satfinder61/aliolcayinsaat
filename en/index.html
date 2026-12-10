@@ -291,8 +291,9 @@ a.duyuru__ic:hover, a.duyuru__ic:focus-visible { text-decoration-thickness: 2px;
 /* önce/sonra: iki portre fotoğraf yan yana, telefonda da yan yana kalır (karşılaştırma için) */
 .oncesonra { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 3vw, 40px); margin-top: clamp(32px, 5vw, 56px); }
 .oncesonra figure { margin: 0; display: grid; gap: 14px; }
+.oncesonra figcaption { text-align: center; padding-left: .34em; } /* harf aralığı son harfin sağına da boşluk koyar; soldaki eş boşluk yazıyı tam ortalar */
 .oncesonra img { display: block; width: 100%; height: auto; border-radius: var(--kose); }
-@media (max-width: 560px) { .oncesonra figcaption { letter-spacing: .2em; font-size: 10.5px; } }
+@media (max-width: 560px) { .oncesonra figcaption { letter-spacing: .2em; padding-left: .2em; font-size: 10.5px; } }
 /* açılış perdesi: A soldan, O sağdan yerine oturur, altında ince çizgi dolar, perde yukarı kalkar (toplam ~1,15 sn). yalnız transform/opacity/clip-path */
 .perde-ekran { display: none; }
 .perde .perde-ekran { display: grid; place-items: center; align-content: center; gap: 22px; position: fixed; inset: 0; z-index: 60; background: var(--kagit); animation: perde-kalk .55s cubic-bezier(.7, 0, .25, 1) .62s forwards; pointer-events: none; }
