@@ -1076,8 +1076,8 @@ new MutationObserver(function () {
     setTimeout(function () { acildi = true; olc(); }, azalt ? 0 : 250);
     olc();
   }
-  /* hız: 3B sahne kodu (554 KB) sayfa yüklendikten sonra iner (telefonda da) */
-  function sahneYukle() { if (azalt) { sahneYok(); olc(); return; } /* hareket azaltma: 3B sahne hiç inmez, Süreç yalnız adımlarla durur */ var sc = document.createElement('script'); sc.src = 'js/sahne.min.js?v=20261209b'; sc.onload = sahneKur; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
+  /* hız: 3B sahne kodu (554 KB) sayfa yüklendikten sonra iner (telefonda da); maket Süreç bir ekran yaklaşınca kurulur (kurulum telefonda ~270 ms'lik tek uzun görev, açılışta TBT'yi şişiriyordu). Maket yalnız Süreç ekrandayken göründüğü için fark edilmez. */
+  function sahneYukle() { if (azalt) { sahneYok(); olc(); return; } /* hareket azaltma: 3B sahne hiç inmez, Süreç yalnız adımlarla durur */ var sc = document.createElement('script'); sc.src = 'js/sahne.min.js?v=20261209b'; sc.onload = function () { if (!('IntersectionObserver' in window)) return sahneKur(); var io = new IntersectionObserver(function (g) { if (g[0].isIntersecting) { io.disconnect(); sahneKur(); } }, { rootMargin: '100% 0px' }); io.observe(surec); }; sc.onerror = function () { sahneYok(); olc(); }; document.body.appendChild(sc); }
   if (document.readyState === 'complete') sahneYukle(); else window.addEventListener('load', sahneYukle);
   olc();
   if (inis) { kok.offsetHeight; kok.classList.remove('anlik'); }   // değişiklikler geçişsiz işlendi, geçişler geri açılır
